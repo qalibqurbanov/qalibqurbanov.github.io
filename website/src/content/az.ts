@@ -56,6 +56,11 @@ const az: Content = {
           url: "https://crocusoft.com",
           logo: "/logos/crocusoft.png",
           description: "**Crocusoft** şirkətinin rəsmi veb saytı: ziyarətçilər burada şirkətlə tanış ola, onun **xidmətlərini** kəşf edə, müştərilər üçün hazırladığı **layihələrə** baxa və **şirkət xəbərlərini** izləyə bilərlər.",
+          work: [
+            "Saytın bütün məzmunu **dinamik** və **çoxdillidir**, xidmətlər, layihələr və müştərilərdən tutmuş bloq yazıları, xəbərlər, vakansiyalar və Akademiyaya qədər hamısı **admin paneldən** idarə olunur. Yüklənən şəkillər avtomatik olaraq ==WebP== formatına çevrilir, bu da səhifələri yüngül və sürətli saxlayır. Fayllar da yüklənib **ictimai link** vasitəsilə paylaşıla bilir, bu da onları müştərilərə və tərəfdaşlara göndərməyi asanlaşdırır.",
+            "**SEO** tam **dinamikdir** və admin paneldən idarə olunur, o cümlədən səhifə başlıqları, meta təsvirlər, meta açar sözlər, ==Open Graph== teqləri, ==H1== başlıqları, dinamik ==sitemap.xml== və redaktə olunan ==robots.txt==, həmçinin bloq yazıları və xəbərlər üçün **strukturlaşdırılmış məlumatlar** və hər dil üçün ==hreflang== linkləri. Bu sayədə axtarış sistemləri düzgün dil versiyasını göstərir və zəngin nəticələr təqdim edə bilir. Yeni və yenilənmiş səhifələr axtarışda daha tez görünməsi üçün ==Indexing API== vasitəsilə Google-a göndərilir.",
+            "==Google Tag Manager== daxil olmaqla analitika və izləmə skriptləri admin paneldən dinamik olaraq əlavə oluna bilir, beləliklə form müraciətləri **konversiya** kimi izlənilir. Work with us formasından gələn müraciətlər avtomatik olaraq ==Brevo== kontakt siyahısına əlavə olunur, beləliklə hər yeni potensial müştəri sonrakı kampaniyalar üçün hazır olur.",
+          ],
         },
         {
           label: "Kapital Bank Karyera Portalı",

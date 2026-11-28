@@ -56,6 +56,11 @@ const en: Content = {
           url: "https://crocusoft.com",
           logo: "/logos/crocusoft.png",
           description: "The official website of **Crocusoft**, where visitors can learn about the company, explore its **services**, see the **projects** it has built for clients and stay up to date with **company news**.",
+          work: [
+            "All site content is **dynamic**, **multilingual** and managed from the **admin panel**, from services, projects and clients to blog posts, news, vacancies and the Academy. Uploaded images are converted to ==WebP== automatically, keeping pages light and fast to load. Files can also be uploaded and shared through a **public link**, making it easy to send them to clients and partners.",
+            "**SEO** is fully **dynamic** and managed from the admin panel, including page titles, meta descriptions, meta keywords, ==Open Graph== tags, ==H1== headings, a dynamic ==sitemap.xml== and an editable ==robots.txt==, plus **structured data** for blog posts and news and ==hreflang== links for each language, so search engines show the right version and can display rich results. New and updated pages are sent to Google through the ==Indexing API==, so they appear in search sooner.",
+            "Analytics and tracking scripts, including ==Google Tag Manager==, can be added dynamically from the admin panel, so form submissions can be tracked as **conversions**. Requests from the Work with us form are added automatically to a ==Brevo== contact list, so every new lead is ready for follow-up campaigns.",
+          ],
         },
         {
           label: "Kapital Bank Careers Portal",
