@@ -220,11 +220,15 @@ export function CustomCursor() {
     let bgOf: Element | null = null;
     let bgLum = 0;
     const lumOf = (c: ArrayLike<number>) => (c[0] * 299 + c[1] * 587 + c[2] * 114) / 1000;
+    /** A computed colour as [r, g, b, alpha] in 0-255. Browsers give plain colours as rgb()/rgba(), and the colours the
+     * site mixes with color-mix() as color(srgb r g b / a) with channels from 0 to 1; both are read. */
+    const alphaOf = (raw: string | undefined) => (raw === undefined ? 1 : raw.endsWith("%") ? parseFloat(raw) / 100 : parseFloat(raw));
     const parse = (value: string): [number, number, number, number] | null => {
-      const m = /^rgba?\(\s*(\d+)[,\s]+(\d+)[,\s]+(\d+)(?:[,\s/]+([\d.]+%?))?/.exec(value);
-      if (!m) return null;
-      const a = m[4] === undefined ? 1 : m[4].endsWith("%") ? parseFloat(m[4]) / 100 : parseFloat(m[4]);
-      return [Number(m[1]), Number(m[2]), Number(m[3]), a];
+      const rgb = /^rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)(?:[,\s/]+([\d.]+%?))?/.exec(value);
+      if (rgb) return [Number(rgb[1]), Number(rgb[2]), Number(rgb[3]), alphaOf(rgb[4])];
+      const srgb = /^color\(srgb\s+([\d.e-]+)\s+([\d.e-]+)\s+([\d.e-]+)(?:\s*\/\s*([\d.]+%?))?/.exec(value);
+      if (srgb) return [Number(srgb[1]) * 255, Number(srgb[2]) * 255, Number(srgb[3]) * 255, alphaOf(srgb[4])];
+      return null;
     };
     const backgroundLum = (target: Element) => {
       if (target === bgOf) return bgLum;
@@ -242,9 +246,94 @@ export function CustomCursor() {
       bgLum = lumOf(acc);
       return bgLum;
     };
-    /** The brightness of the text under the pointer, or null when it is not over a letter. */
-    const textLum = (target: Element): number | null => {
-      if (target.closest("img, svg, canvas, video")) return null;
+    /** The colours of text that is painted with a gradient (its own colour is transparent and the letters show the
+     * background through them): every colour named in the gradient of the element that clips it to the text. */
+    const gradientLums = (el: Element): number[] => {
+      for (let at: Element | null = el; at && at !== document.body; at = at.parentElement) {
+        const style = getComputedStyle(at);
+        const clip = style.backgroundClip || style.getPropertyValue("-webkit-background-clip");
+        if (!clip.includes("text")) continue;
+        const found = style.backgroundImage.match(/(?:rgba?|color)\([^)]*\)/g) ?? [];
+        return found.map(parse).filter((c): c is [number, number, number, number] => !!c && c[3] > 0.2).map(lumOf);
+      }
+      return [];
+    };
+    /** The brightness of an icon's paint (its fills, and its lines). A small icon is no bigger than the cursor's own
+     * glyph, which covers it whole even when the pointer's tip is in one of its gaps, so every shape of it counts. On a
+     * large drawing only the shape right under the pointer does. */
+    const paintLums = (shape: Element): number[] => {
+      const style = getComputedStyle(shape);
+      const out: number[] = [];
+      for (const paint of [style.fill, style.stroke]) {
+        const c = parse(paint);
+        if (c && c[3] * Number(style.opacity || 1) > 0.2) out.push(lumOf(c));
+      }
+      return out;
+    };
+    const iconLums = (target: Element): number[] => {
+      const svg = target.closest("svg");
+      if (!svg) return [];
+      const box = svg.getBoundingClientRect();
+      if (box.width <= 40 && box.height <= 40) {
+        return [...svg.querySelectorAll("path, line, polyline, polygon, circle, rect, ellipse")].flatMap(paintLums);
+      }
+      return target instanceof SVGGeometryElement ? paintLums(target) : [];
+    };
+    /** The brightness of the picture under the pointer, read from 1x1 drawings of it: an image, or a drawing on a canvas
+     * (the résumé's pages). Works for the site's own pictures; one from another site cannot be read, and is left to the background check. */
+    const sample = document.createElement("canvas");
+    sample.width = 1;
+    sample.height = 1;
+    const sampleCtx = sample.getContext("2d", { willReadFrequently: true });
+    const imageLums = (target: Element): number[] => {
+      const picture = target instanceof HTMLImageElement ? (target.complete ? target : null) : target instanceof HTMLCanvasElement && !target.closest(".custom-cursor") ? target : null;
+      if (!picture || !sampleCtx) return [];
+      const nw = picture instanceof HTMLImageElement ? picture.naturalWidth : picture.width;
+      const nh = picture instanceof HTMLImageElement ? picture.naturalHeight : picture.height;
+      if (!nw || !nh) return [];
+      const box = target.getBoundingClientRect();
+      // Where the picture is drawn inside its box, for the ways the site fits images (fill, contain, cover).
+      const fit = getComputedStyle(target).objectFit;
+      let dw = box.width;
+      let dh = box.height;
+      if (fit === "contain" || fit === "cover") {
+        const scale = fit === "contain" ? Math.min(box.width / nw, box.height / nh) : Math.max(box.width / nw, box.height / nh);
+        dw = nw * scale;
+        dh = nh * scale;
+      }
+      const left = box.left + (box.width - dw) / 2;
+      const topEdge = box.top + (box.height - dh) / 2;
+      // The pixel under the tip and four around it, about as far out as the cursor's glyph reaches.
+      const out: number[] = [];
+      try {
+        for (const [ox, oy] of [[0, 0], [-6, -6], [6, -6], [-6, 6], [6, 6]]) {
+          const sx = ((x + ox - left) / dw) * nw;
+          const sy = ((y + oy - topEdge) / dh) * nh;
+          if (sx < 0 || sy < 0 || sx >= nw || sy >= nh) continue;
+          sampleCtx.clearRect(0, 0, 1, 1);
+          sampleCtx.drawImage(picture, sx, sy, 1, 1, 0, 0, 1, 1);
+          const [r, gr, b, a] = sampleCtx.getImageData(0, 0, 1, 1).data;
+          if (a > 50) out.push(lumOf([r, gr, b]));
+        }
+      } catch {
+        // An image from another site cannot be read.
+        return [];
+      }
+      return out;
+    };
+    /** The brightness of what is painted right under the pointer besides the background: a letter, an icon or an
+     * image pixel. Empty when the pointer is over none of them. */
+    const inkLums = (target: Element): number[] => {
+      if (target instanceof HTMLImageElement || target instanceof HTMLCanvasElement) return imageLums(target);
+      if (target instanceof SVGElement) return iconLums(target);
+      if (target.closest("video")) return [];
+      const t = textLum();
+      if (t === null) return [];
+      return t.lums;
+    };
+    /** The brightness of the letter under the pointer, or null when it is not over a letter. Gradient text gives the
+     * colours of its gradient. */
+    const textLum = (): { lums: number[] } | null => {
       const doc = document as Document & { caretPositionFromPoint?: (x: number, y: number) => { offsetNode: Node; offset: number } | null };
       let node: Node | null = null;
       let offset = 0;
@@ -266,7 +355,12 @@ export function CustomCursor() {
         for (const r of range.getClientRects()) {
           if (x >= r.left - 3 && x <= r.right + 3 && y >= r.top - 3 && y <= r.bottom + 3) {
             const c = parse(getComputedStyle(node.parentElement).color);
-            return c ? lumOf(c) : null;
+            if (!c) return null;
+            if (c[3] < 0.2) {
+              const lums = gradientLums(node.parentElement);
+              return lums.length ? { lums } : null;
+            }
+            return { lums: [lumOf(c)] };
           }
         }
       }
@@ -277,9 +371,7 @@ export function CustomCursor() {
     let curKey = "";
     const syncColor = (target: EventTarget | null) => {
       if (!(target instanceof Element)) return;
-      const refs = [backgroundLum(target)];
-      const t = textLum(target);
-      if (t !== null) refs.push(t);
+      const refs = [backgroundLum(target), ...inkLums(target)];
       const contrast = (c: Rgb) => Math.min(...refs.map((r) => Math.abs(lumOf(c) - r)));
       // The cursor keeps its own look (white dot, cyan or magenta glyphs) and is only recoloured, as a whole, when
       // that look would be hard to see against what is under it.
@@ -289,7 +381,9 @@ export function CustomCursor() {
         const options: Rgb[] = [WHITE, INK, colors.accent, colors.accent2];
         const scores = options.map(contrast);
         const best = Math.max(...scores);
-        key = options[scores.findIndex((v) => v >= best - 30)].join(",");
+        // An earlier candidate wins when it is nearly as good, but "nearly" shrinks when every candidate is weak (over
+        // dark letters on a white page, say), so a colour that would vanish never wins over one that shows.
+        key = options[scores.findIndex((v) => v >= best - Math.min(30, best * 0.2))].join(",");
       }
       if (key === curKey) return;
       curKey = key;
@@ -306,12 +400,30 @@ export function CustomCursor() {
     // The dot moves the instant the pointer does (raw events arrive before the frame is built). Everything that
     // needs style or layout reads (what is under the pointer, colour contrast) waits for the next frame, once.
     let pendingTarget: EventTarget | null = null;
+    let lastTarget: Element | null = null;
     let detailFrame = 0;
     const detailTick = () => {
       detailFrame = 0;
       setState(stateOf(pendingTarget));
       syncCaret(pendingTarget);
       syncColor(pendingTarget);
+      lastTarget = pendingTarget instanceof Element ? pendingTarget : null;
+    };
+
+    // Pointing at something often starts a colour change (a link turning cyan, a button filling in) that ends only
+    // after the first check. When such a change ends on what the pointer is over, or around or inside it, the colour
+    // is chosen again against how it finally looks.
+    let settleFrame = 0;
+    const handleTransitionEnd = (event: TransitionEvent) => {
+      const changed = event.target;
+      if (!lastTarget || !(changed instanceof Element) || settleFrame) return;
+      if (!changed.contains(lastTarget) && !lastTarget.contains(changed)) return;
+      settleFrame = requestAnimationFrame(() => {
+        settleFrame = 0;
+        if (!lastTarget) return;
+        bgOf = null;
+        syncColor(lastTarget);
+      });
     };
     const handleRaw = (event: PointerEvent) => {
       if (event.pointerType !== "mouse") return;
@@ -364,6 +476,7 @@ export function CustomCursor() {
     window.addEventListener("pointerdown", handleDown, { passive: true });
     window.addEventListener("pointerup", handleUp, { passive: true });
     window.addEventListener("scroll", handleScroll, { passive: true });
+    document.addEventListener("transitionend", handleTransitionEnd, { passive: true });
     window.addEventListener("blur", handleLeave);
     document.documentElement.addEventListener("pointerleave", handleLeave);
     return () => {
@@ -376,6 +489,8 @@ export function CustomCursor() {
       window.removeEventListener("pointerdown", handleDown);
       window.removeEventListener("pointerup", handleUp);
       window.removeEventListener("scroll", handleScroll);
+      document.removeEventListener("transitionend", handleTransitionEnd);
+      cancelAnimationFrame(settleFrame);
       window.removeEventListener("blur", handleLeave);
       document.documentElement.removeEventListener("pointerleave", handleLeave);
       document.documentElement.classList.remove("has-cursor");
