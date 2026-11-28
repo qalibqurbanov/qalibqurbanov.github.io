@@ -41,6 +41,8 @@ export interface ExperienceLink {
   description?: string;
   /** The project's own logo (a path under public/); its initials stand in without one. */
   logo?: string;
+  /** Some of what I built or added in the project, one line each; shown in the hover under its own heading. */
+  work?: string[];
 }
 
 export interface ExperienceItem {
@@ -130,7 +132,7 @@ export interface UiStrings {
   /** The note under the skills tabs: what is being learned right now. */
   skillsLearning: string;
   /** Labels in the experience list: the "current job" pill and the two detail captions. */
-  experienceLabels: { currentlyAt: string; now: string; results: string; publicProjects: string; stack: string };
+  experienceLabels: { currentlyAt: string; now: string; results: string; publicProjects: string; stack: string; projectPurpose: string; projectWork: string };
   contact: {
     /** The big headline, in two parts: the second one gets the colour gradient. */
     headlineLead: string;

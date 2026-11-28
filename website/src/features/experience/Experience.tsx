@@ -1,6 +1,7 @@
 import { ArrowUpRight, ChevronDown, Globe, Infinity, Link2 } from "lucide-react";
-import { useId, useState } from "react";
+import { type ReactNode, useId, useState } from "react";
 
+import { renderEmphasis } from "@/components/ui/emphasis";
 import { Reveal } from "@/components/ui/Reveal";
 import { Section } from "@/components/ui/SectionHeading";
 import { Tag } from "@/components/ui/Tag";
@@ -17,16 +18,51 @@ function hostOf(link: ExperienceLink): string {
   }
 }
 
+/** The hover of a project, in titled sections: what the website is for, then some of what I did in it. It stays
+ * hidden in the row; the tooltip layer copies it into the tag, and screen readers get it as the link's description. */
+function ProjectTip({ id, link }: { id: string; link: ExperienceLink }) {
+  const { ui } = useContent();
+  const sections = [
+    link.description && { title: ui.experienceLabels.projectPurpose, body: <p className="tip-text">{renderEmphasis(link.description)}</p> },
+    link.work?.length && {
+      title: ui.experienceLabels.projectWork,
+      body: (
+        <ul className="tip-list">
+          {link.work.map((line) => (
+            <li key={line}>{renderEmphasis(line)}</li>
+          ))}
+        </ul>
+      ),
+    },
+  ].filter((section) => Boolean(section)) as { title: string; body: ReactNode }[];
+  if (sections.length === 0) return null;
+
+  return (
+    <div id={id} data-tip-content hidden>
+      {sections.map((section) => (
+        <div key={section.title} className="tip-section">
+          <div className="tip-heading">{section.title}</div>
+          {section.body}
+        </div>
+      ))}
+    </div>
+  );
+}
+
 /** A public project of the role, as one compact row: logo, name (wrapping onto a second line when it is long), address. */
 function ProjectLink({ link }: { link: ExperienceLink }) {
+  const tipId = useId();
+  const hasTip = Boolean(link.description || link.work?.length);
   return (
     <a
       href={link.url}
       target="_blank"
       rel="noreferrer"
-      title={link.description}
+      data-tip-rich={hasTip ? "" : undefined}
+      aria-describedby={hasTip ? tipId : undefined}
       className="entry group flex items-center gap-2.5 rounded-md py-1.5 pl-1.5 pr-2.5 transition-colors hover:bg-accent/[0.06]"
     >
+      {hasTip && <ProjectTip id={tipId} link={link} />}
       {link.logo ? (
         <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded bg-white p-1">
           <img src={link.logo} alt="" width={20} height={20} className="h-full w-full object-contain" />
