@@ -14,7 +14,8 @@
   top: 0;
   bottom: 0;
   width: 1px;
-  background: var(--color-border);
+  /* Brighter than the border colour, so the line between the nodes stays visible on the dark background. */
+  background: color-mix(in srgb, var(--color-muted) 45%, transparent);
   pointer-events: none;
 }
 
@@ -55,8 +56,11 @@
   box-shadow: 0 0 10px var(--neon-glow);
 }
 
+/* Pointed at, a node fills and glows like a chapter node on the About page. */
 .exp-job:has(> button:hover)::after {
   border-color: var(--color-accent);
+  background: var(--color-accent);
+  box-shadow: 0 0 10px var(--neon-glow);
 }
 
 /* A job I still have (it carries the "now" pill) always keeps its node filled, and the node sends out a soft ring on
@@ -102,6 +106,84 @@
 
 /* The corners ease between round and square, in step with the fold, instead of snapping. */
 .exp-job > button {
+  transition:
+    background-color 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+    border-radius 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ---- The stack of a job ---- */
+
+/* Small boxes that wrap like words. */
+.exp-stack {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  margin: 0.7rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.exp-stack-box {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.1rem 0.45rem;
+  max-width: 100%;
+  padding: 0.2rem 0.55rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.375rem;
+  background: color-mix(in srgb, var(--color-surface-2) 70%, transparent);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  line-height: 1.35;
+  color: var(--color-text);
+  transition: border-color 0.25s ease;
+}
+
+.exp-stack-box:hover {
+  border-color: color-mix(in srgb, var(--color-accent) 45%, var(--color-border));
+}
+
+/* The group's name: the site's small mono label, in cyan. */
+.exp-stack-group {
+  font-size: 0.625rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+}
+
+.exp-stack-star {
+  font-size: 0.5rem;
+  color: var(--color-accent-2);
+}
+
+/* A tool that stands alone (the language) is set a little brighter. */
+.exp-stack-alone {
+  font-weight: 600;
+  color: var(--color-accent);
+}
+
+/* ---- Folding parts of an article (the maps in a blog post): stacked like the jobs above, without the rail. Folded
+   parts touch, and where two meet the corners are square, so the closed list reads as one piece. ---- */
+
+/* Only two folded parts that meet lose their round corners there; next to an open part a folded one stays round. */
+.post-part:has(> .post-bar > button[aria-expanded="false"]):has(+ .post-part > .post-bar > button[aria-expanded="false"]) > .post-bar {
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+.post-part:has(> .post-bar > button[aria-expanded="false"]) + .post-part:has(> .post-bar > button[aria-expanded="false"]) > .post-bar {
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+}
+
+/* An open part is one card: its bar keeps the round top and sits flat on the content below it. */
+.post-part:has(> .post-bar > button[aria-expanded="true"]) > .post-bar {
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+.post-part > .post-bar {
   transition:
     background-color 0.5s cubic-bezier(0.22, 1, 0.36, 1),
     border-radius 0.5s cubic-bezier(0.22, 1, 0.36, 1);

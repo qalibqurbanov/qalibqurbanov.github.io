@@ -47,5 +47,5 @@ export const crocusoftFacts = {
   logo: "/logos/crocusoft.png",
   start: "2023-12",
   current: true,
-  tags: ["C#", "ASP.NET Web API", "EF Core", "Dapper", "Redis", "SignalR", "Docker", "PostgreSQL"],
+  tags: ["C#", "Frameworks (ASP.NET Web Forms, ASP.NET Core MVC, ASP.NET Core Web API)", "CQRS (MediatR)", "ORM (Dapper, EF Core)", "Databases (SQLite, MySQL, PostgreSQL, MSSQL, MongoDB)", "Caching (In-memory, Response caching, Redis)", "Object storage (MinIO, Azure Blob Storage)", "Messaging (RabbitMQ, MassTransit, Kafka)", "Real-time (WebSockets, SignalR)", "Push notifications (Firebase Cloud Messaging)", "Marketing (Brevo)", "Background jobs (BackgroundService, Quartz)", "Authentication (JWT, ASP.NET Identity, 2FA, OAuth 2.0)", "Validation (FluentValidation)", "Object mapping (AutoMapper, Mapster)", "SEO (metadata, sitemaps, Google Indexing API)", "Logging (Serilog, Seq, Elasticsearch)", "Monitoring (OpenTelemetry, Prometheus)", "Testing (Unit testing)", "Containers (Docker)", "CI/CD (GitLab)"],
 } satisfies Pick<ExperienceItem, "org" | "logo" | "start" | "current" | "tags">;

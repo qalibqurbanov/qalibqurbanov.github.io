@@ -1,10 +1,9 @@
 import { ArrowUpRight, ChevronDown, Globe, Infinity, Link2 } from "lucide-react";
-import { type ReactNode, useId, useState } from "react";
+import { Fragment, useId, useState } from "react";
 
 import { renderEmphasis } from "@/components/ui/emphasis";
 import { Reveal } from "@/components/ui/Reveal";
 import { Section } from "@/components/ui/SectionHeading";
-import { Tag } from "@/components/ui/Tag";
 import { useClock } from "@/hooks/useClock";
 import { useContent, useLocale } from "@/i18n/context";
 import { formatDuration } from "@/lib/duration";
@@ -18,33 +17,12 @@ function hostOf(link: ExperienceLink): string {
   }
 }
 
-/** The hover of a project, in titled sections: what the website is for, then some of what I did in it. It stays
- * hidden in the row; the tooltip layer copies it into the tag, and screen readers get it as the link's description. */
-function ProjectTip({ id, link }: { id: string; link: ExperienceLink }) {
-  const { ui } = useContent();
-  const sections = [
-    link.description && { title: ui.experienceLabels.projectPurpose, body: <p className="tip-text">{renderEmphasis(link.description)}</p> },
-    link.work?.length && {
-      title: ui.experienceLabels.projectWork,
-      body: (
-        <ul className="tip-list">
-          {link.work.map((line) => (
-            <li key={line}>{renderEmphasis(line)}</li>
-          ))}
-        </ul>
-      ),
-    },
-  ].filter((section) => Boolean(section)) as { title: string; body: ReactNode }[];
-  if (sections.length === 0) return null;
-
+/** The hover of a project: its description, with its bold and highlighted words. It stays hidden in the row; the
+ * tooltip layer copies it into the tag, and screen readers get it as the link's description. */
+function ProjectTip({ id, text }: { id: string; text: string }) {
   return (
     <div id={id} data-tip-content hidden>
-      {sections.map((section) => (
-        <div key={section.title} className="tip-section">
-          <div className="tip-heading">{section.title}</div>
-          {section.body}
-        </div>
-      ))}
+      <p className="tip-text">{renderEmphasis(text)}</p>
     </div>
   );
 }
@@ -52,7 +30,7 @@ function ProjectTip({ id, link }: { id: string; link: ExperienceLink }) {
 /** A public project of the role, as one compact row: logo, name (wrapping onto a second line when it is long), address. */
 function ProjectLink({ link }: { link: ExperienceLink }) {
   const tipId = useId();
-  const hasTip = Boolean(link.description || link.work?.length);
+  const hasTip = Boolean(link.description);
   return (
     <a
       href={link.url}
@@ -62,7 +40,7 @@ function ProjectLink({ link }: { link: ExperienceLink }) {
       aria-describedby={hasTip ? tipId : undefined}
       className="entry group flex items-center gap-2.5 rounded-md py-1.5 pl-1.5 pr-2.5 transition-colors hover:bg-accent/[0.06]"
     >
-      {hasTip && <ProjectTip id={tipId} link={link} />}
+      {link.description && <ProjectTip id={tipId} text={link.description} />}
       {link.logo ? (
         <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded bg-white p-1">
           <img src={link.logo} alt="" width={20} height={20} className="h-full w-full object-contain" />
@@ -106,6 +84,36 @@ const MONTHS: Record<string, string[]> = {
 function monthYear(value: string, locale: string): string {
   const [year, month] = value.split("-").map(Number);
   return `${(MONTHS[locale] ?? MONTHS.en)[month - 1]} ${year}`;
+}
+
+/** "Caching (In-memory, Redis)" is a group and its tools; a tag without brackets ("C#") is a tool on its own. */
+function splitTag(tag: string): { group: string | null; items: string[] } {
+  const match = /^(.+?)\s*\((.+)\)$/.exec(tag);
+  return match ? { group: match[1], items: match[2].split(/,\s*/) } : { group: null, items: [tag] };
+}
+
+/** The stack of a job as small boxes that wrap like words: each group is one box with its name as a small cyan label
+ * and its tools after it, a magenta star between two tools; a tool that stands alone (the language) is a box of its own. */
+function Stack({ tags }: { tags: string[] }) {
+  return (
+    <ul className="exp-stack">
+      {tags.map(splitTag).map((group) => (
+        <li key={group.group ?? group.items[0]} className="exp-stack-box">
+          {group.group && <span className="exp-stack-group">{group.group}</span>}
+          {group.items.map((tool, index) => (
+            <Fragment key={tool}>
+              {index > 0 && (
+                <span className="exp-stack-star" aria-hidden="true">
+                  ✦
+                </span>
+              )}
+              <span className={group.group ? "exp-stack-item" : "exp-stack-item exp-stack-alone"}>{tool}</span>
+            </Fragment>
+          ))}
+        </li>
+      ))}
+    </ul>
+  );
 }
 
 function Job({ item }: { item: ExperienceItem }) {
@@ -198,20 +206,14 @@ function Job({ item }: { item: ExperienceItem }) {
       </div>
 
       {/* The footer: the stack. */}
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-border px-2 py-3.5">
+      <div className="line-accent border-t px-2 py-3.5">
         <h4 className="flex items-baseline gap-2 font-display text-sm font-semibold tracking-tight">
           <span className="text-[0.8125rem] font-normal text-accent-2" aria-hidden="true">
             ✦
           </span>
           {ui.experienceLabels.stack}
         </h4>
-        <ul className="flex flex-wrap gap-1.5">
-          {item.tags.map((tag) => (
-            <li key={tag}>
-              <Tag>{tag}</Tag>
-            </li>
-          ))}
-        </ul>
+        <Stack tags={item.tags} />
       </div>
         </div>
       </div>
@@ -226,7 +228,7 @@ export function Experience() {
   useClock(); // so an ongoing job's length rolls over at the turn of a month, even in a tab left open
 
   return (
-    <Section id="experience" title={ui.sections.experience.title}>
+    <Section id="experience" title={ui.sections.experience.title} headline={ui.sections.experience.headline} intro={ui.sections.experience.intro}>
       <div>
         {jobs.map((item) => (
           <Job key={`${item.org}-${item.role}`} item={item} />

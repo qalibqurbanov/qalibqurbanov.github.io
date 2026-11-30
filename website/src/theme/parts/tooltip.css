@@ -73,60 +73,18 @@
   border-top: 1px solid var(--color-accent);
 }
 
-/* ---- The rich tag (a project's hover): quiet titled sections, split by a plain hairline. ---- */
+/* ---- The rich tag (a project's hover): its description, in the site's reading font. ---- */
 
 .tip-balloon-rich {
   max-width: min(24rem, calc(100vw - 1.5rem));
-  padding: 0;
+  padding: 0.65rem 0.85rem;
 }
 
-.tip-section {
-  padding: 0.7rem 0.85rem;
-}
-
-.tip-section + .tip-section {
-  border-top: 1px solid var(--color-border);
-}
-
-.tip-heading {
-  margin-bottom: 0.3rem;
-  color: var(--color-accent);
-  font-family: var(--font-sans);
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0;
-}
-
-.tip-text,
-.tip-list {
+.tip-text {
   margin: 0;
   color: var(--color-muted);
   font-family: var(--font-sans);
   font-size: 0.75rem;
   line-height: 1.5;
   letter-spacing: 0;
-}
-
-.tip-list {
-  display: grid;
-  gap: 0.25rem;
-  padding: 0;
-  list-style: none;
-}
-
-/* Each point opens with a small dot. */
-.tip-list li {
-  position: relative;
-  padding-left: 0.85rem;
-}
-
-.tip-list li::before {
-  content: "";
-  position: absolute;
-  left: 0.15rem;
-  top: 0.62em;
-  width: 3px;
-  height: 3px;
-  border-radius: 50%;
-  background: var(--color-accent);
 }
