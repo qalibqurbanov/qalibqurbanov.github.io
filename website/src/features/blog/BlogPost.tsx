@@ -1,6 +1,8 @@
-import { ArrowLeft, ArrowRight, ChevronDown, Info, Trophy } from "lucide-react";
-import { createContext, useContext, useId, useState } from "react";
+import { ArrowLeft, ArrowRight, ChevronDown, Clock, Info, Trophy, UserPen } from "lucide-react";
+import type { ComponentType, ReactNode } from "react";
+import { createContext, useContext, useEffect, useId, useRef, useState } from "react";
 
+import { YoutubeIcon } from "@/components/icons/BrandIcons";
 import { BookDrawIcon } from "@/components/icons/DrawIcons";
 import { renderEmphasis } from "@/components/ui/emphasis";
 import { MediaImage, MediaSpinner } from "@/components/ui/MediaImage";
@@ -9,6 +11,7 @@ import { Reveal } from "@/components/ui/Reveal";
 import { ViewModal } from "@/components/ui/ViewModal";
 import { blogHref } from "@/hooks/useProjectRoute";
 import { useContent } from "@/i18n/context";
+import { format } from "@/lib/format";
 import type { BlogPost as Post, PostBlock, PostLink } from "@/types/content";
 
 import { PostTags } from "./PostTags";
@@ -112,24 +115,159 @@ function Accordion({ block }: { block: Extract<PostBlock, { type: "accordion" }>
 }
 
 /** A YouTube player with a spinner on its frame until the player has loaded. */
-function Video({ block }: { block: Extract<PostBlock, { type: "video" }> }) {
-  const [loaded, setLoaded] = useState(false);
-  // youtube-nocookie: no tracking cookies until the visitor actually plays the video.
-  const query = new URLSearchParams({ rel: "0", ...(block.start ? { start: String(block.start) } : {}), ...(block.end ? { end: String(block.end) } : {}) });
+/** Seconds as a video timecode: 73 as "1:13", 3725 as "1:02:05". */
+function timecode(seconds: number): string {
+  const h = Math.floor(seconds / 3600);
+  const m = Math.floor((seconds % 3600) / 60);
+  const s = String(seconds % 60).padStart(2, "0");
+  return h > 0 ? `${h}:${String(m).padStart(2, "0")}:${s}` : `${m}:${s}`;
+}
+
+/** One detail under a video: its icon and label (both cyan) and its value (grey). */
+interface VideoDetail {
+  Icon: ComponentType<{ size?: number; className?: string }>;
+  label: string;
+  value: ReactNode;
+}
+
+/** A small flag drawn in place (flag emoji show as plain letters on Windows), named by its country code. */
+function Flag({ code }: { code: "BR" }) {
+  if (code !== "BR") return null;
   return (
-    <div className="relative mt-6 overflow-hidden rounded-lg border border-border bg-black">
+    <svg viewBox="0 0 20 14" width={16} height={11} role="img" aria-label="Brazil" className="inline-block shrink-0 rounded-[2px] align-[-1px]">
+      <rect width="20" height="14" fill="#009c3b" />
+      <path d="M10 1.6 18 7l-8 5.4L2 7Z" fill="#ffdf00" />
+      <circle cx="10" cy="7" r="3.1" fill="#002776" />
+      <path d="M7.1 6.3c1.9-.5 4-.3 5.8.6" stroke="#fff" strokeWidth=".55" fill="none" />
+    </svg>
+  );
+}
+
+/** A map's author, followed by the flag in brackets when the map has one: "me & Hamburglar (flag)". */
+function withFlag(text: string, code: "BR" | undefined): ReactNode {
+  if (!code) return text;
+  return (
+    <>
+      {text} (<Flag code={code} />)
+    </>
+  );
+}
+
+function Video({ block }: { block: Extract<PostBlock, { type: "video" }> }) {
+  const { ui } = useContent();
+  const [loaded, setLoaded] = useState(false);
+  // When only a part of the video plays, the part is named under it ("1:13 – 1:30", or "1:13 →" with no end), so the visitor knows it
+  // is a clip and where it sits in the full video.
+  const part = block.start || block.end ? `${timecode(block.start ?? 0)} ${block.end ? `– ${timecode(block.end)}` : "→"}` : null;
+  // A clip plays on a loop: when it reaches its end, the player is sent back to the clip's start and plays on, for as long as the visitor
+  // lets it. YouTube's own loop setting would restart the whole video, so the page does it through the player's messages (enablejsapi).
+  const clip = Boolean(block.start || block.end);
+  const frame = useRef<HTMLIFrameElement>(null);
+  // Set for a moment while the player is being sent back, so one ending is not acted on twice.
+  const restarting = useRef(false);
+  // Set once the subtitles have been switched off, so that is asked only once.
+  const captionsOff = useRef(false);
+  useEffect(() => {
+    const send = (func: string, args: unknown[] = []) =>
+      frame.current?.contentWindow?.postMessage(JSON.stringify({ event: "command", func, args }), "https://www.youtube-nocookie.com");
+    const onMessage = (event: MessageEvent) => {
+      if (event.source !== frame.current?.contentWindow || typeof event.data !== "string") return;
+      let data: { event?: string; info?: unknown };
+      try {
+        data = JSON.parse(event.data);
+      } catch {
+        return;
+      }
+      // The player says the clip has ended either as a state change (state 0 is "ended") or inside its regular progress reports (its
+      // state, or its time reaching the clip's end). Any of these sends it back to the clip's start.
+      const info = (typeof data.info === "object" && data.info !== null ? data.info : {}) as { playerState?: number; currentTime?: number };
+      const ended =
+        (data.event === "onStateChange" && data.info === 0) ||
+        (data.event === "infoDelivery" && (info.playerState === 0 || (block.end !== undefined && (info.currentTime ?? 0) >= block.end - 0.15)));
+      // Subtitles stay off: YouTube turns them on from the viewer's own settings whatever the embed asks, so as soon as a video starts
+      // playing (state 1), its captions are switched off.
+      const playing = (data.event === "onStateChange" && data.info === 1) || (data.event === "infoDelivery" && info.playerState === 1);
+      if (playing && !captionsOff.current) {
+        captionsOff.current = true;
+        send("unloadModule", ["captions"]);
+        send("unloadModule", ["cc"]);
+      }
+      if (clip && ended && !restarting.current) {
+        restarting.current = true;
+        send("seekTo", [block.start ?? 0, true]);
+        send("playVideo");
+        window.setTimeout(() => (restarting.current = false), 1000);
+      }
+    };
+    window.addEventListener("message", onMessage);
+    return () => window.removeEventListener("message", onMessage);
+  }, [clip, block.start, block.end]);
+  // Once the player is there, it is asked to report its state changes (how the code above hears that it plays or that a clip ended).
+  const listen = () => {
+    frame.current?.contentWindow?.postMessage(JSON.stringify({ event: "listening" }), "https://www.youtube-nocookie.com");
+  };
+  // youtube-nocookie: no tracking cookies until the visitor actually plays the video.
+  const query = new URLSearchParams({
+    rel: "0",
+    ...(block.start ? { start: String(block.start) } : {}),
+    ...(block.end ? { end: String(block.end) } : {}),
+    // Subtitles off where the embed can say so (cc_load_policy), and the player's messages on for every video (see above).
+    cc_load_policy: "0",
+    enablejsapi: "1",
+    origin: window.location.origin,
+  });
+  const player = (
+    <div className="relative bg-black">
       <iframe
+        ref={frame}
         src={`https://www.youtube-nocookie.com/embed/${block.youtube}?${query}`}
         title={block.title}
         loading="lazy"
         allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen"
         allowFullScreen
         referrerPolicy="strict-origin-when-cross-origin"
-        onLoad={() => setLoaded(true)}
+        onLoad={() => {
+          setLoaded(true);
+          listen();
+        }}
         className={`aspect-video w-full transition-opacity duration-500 ${loaded ? "opacity-100" : "opacity-0"}`}
       />
       {!loaded && <MediaSpinner size={28} />}
     </div>
+  );
+  // Under the player, one per line: where the video comes from, the clip's part of it (when it is a clip), and who made the map. All plain
+  // text.
+  // Each detail starts with its own small cyan icon: the YouTube mark for the source, a clock for the timecode, a person with a pen for the
+  // map's author.
+  const details: (VideoDetail | "" | 0 | false | null | undefined)[] = [
+    block.source && { Icon: YoutubeIcon, label: ui.blogList.videoSource.label, value: format(ui.blogList.videoSource.value, { name: block.source }) },
+    part && { Icon: Clock, label: ui.blogList.videoTimecode.label, value: format(ui.blogList.videoTimecode.value, { range: part }) },
+    block.author && {
+      Icon: UserPen,
+      label: ui.blogList.videoAuthor.label,
+      value: withFlag(format(ui.blogList.videoAuthor.value, { name: block.author }), block.authorFlag),
+    },
+  ];
+  const shown = details.filter((item): item is VideoDetail => Boolean(item));
+  // The video and its details share one frame: the player on top and the details in a quiet strip along its bottom edge (like the status
+  // strip of a project card), so they clearly belong to it.
+  if (shown.length === 0) return <div className="mt-6 overflow-hidden rounded-lg border border-border">{player}</div>;
+  return (
+    <figure className="line-accent mt-6 overflow-hidden rounded-lg border">
+      {player}
+      <figcaption className="line-accent flex flex-col gap-1.5 border-t bg-surface-2/70 px-3 py-2.5 font-mono text-xs tabular-nums text-muted">
+        {shown.map(({ Icon, label, value }) => (
+          <span key={label} className="flex items-center">
+            <span className="inline-flex items-center gap-1.5">
+              <Icon size={13} className="shrink-0 text-accent" />
+              <span>
+                <span className="text-accent">{label}:</span> {value}
+              </span>
+            </span>
+          </span>
+        ))}
+      </figcaption>
+    </figure>
   );
 }
 

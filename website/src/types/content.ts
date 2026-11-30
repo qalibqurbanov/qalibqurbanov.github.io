@@ -104,7 +104,9 @@ export type PostBlock =
   /** A list of links, one per line. */
   | { type: "links"; items: PostLink[] }
   /** A YouTube video, optionally only the part from `start` to `end` (seconds). */
-  | { type: "video"; youtube: string; title: string; start?: number; end?: number };
+  /** `source` names the YouTube channel the video comes from (credited under it as plain text). */
+  /** `author` names who made the map the video shows (credited under it); `authorFlag` adds that country's flag after it, in brackets. */
+  | { type: "video"; youtube: string; title: string; start?: number; end?: number; source?: string; author?: string; authorFlag?: "BR" };
 
 /** A link in an article. `kind` picks the icon and look: "toplist" is the main one (accent, a beating trophy), "info" a quiet one. */
 export interface PostLink {
@@ -234,6 +236,11 @@ export interface UiStrings {
   blogList: {
     readArticle: string;
     backToWriting: string;
+    /** The details under an article's video, each a label (shown in the icon's colour) and a value: the source, with `{name}` for the
+     * channel; the clip's part, with `{range}`; and the map's author, with `{name}`. */
+    videoSource: { label: string; value: string };
+    videoTimecode: { label: string; value: string };
+    videoAuthor: { label: string; value: string };
     prev: string;
     next: string;
     /** The big line at the top of the Blog page, in the same gradient display type as the Home and Contact headlines. */

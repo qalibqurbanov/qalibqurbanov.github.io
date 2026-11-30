@@ -47,7 +47,8 @@ export function TooltipLayer() {
     };
     const show = (event: Event, instant: boolean) => {
       const target = (event.target as Element | null)?.closest?.<HTMLElement>("[title], [data-tip-rich]");
-      if (!target || target === active.current) return;
+      // An embedded video's title is its name for screen readers, not a hover tag.
+      if (!target || target === active.current || target.tagName === "IFRAME") return;
       const html = target.hasAttribute("data-tip-rich") ? target.querySelector("[data-tip-content]")?.innerHTML.trim() : undefined;
       const text = html ? "" : target.getAttribute("title")?.trim();
       if (!html && !text) return;
