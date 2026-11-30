@@ -67,7 +67,12 @@ export function TooltipLayer() {
       );
     };
     const onOver = (e: Event) => show(e, false);
-    const onFocus = (e: Event) => show(e, true);
+    // Only keyboard focus shows the tag. A dialog that opens from a click moves focus to its first button, and that
+    // must not pop up its tooltip on its own.
+    const onFocus = (e: Event) => {
+      const el = e.target as Element | null;
+      if (el?.matches?.(":focus-visible")) show(e, true);
+    };
     const onOut = (e: Event) => {
       const el = active.current;
       const next = (e as MouseEvent).relatedTarget as Node | null;

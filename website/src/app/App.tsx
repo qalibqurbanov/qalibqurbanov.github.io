@@ -1,4 +1,5 @@
 import { OPEN_CONTACT_EVENT } from "@/components/contact/openContact";
+import { OPEN_MEDIA_EVENT } from "@/components/media/openMedia";
 import { Navbar } from "@/components/layout/Navbar";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { BackToTop } from "@/components/ui/BackToTop";
@@ -8,7 +9,7 @@ import { TooltipLayer } from "@/components/ui/TooltipLayer";
 import { OnDemand } from "@/components/ui/OnDemand";
 import { About } from "@/features/about/About";
 import { Home } from "@/features/home/Home";
-import { Blog, BlogPost, Contact, ContactModal, Experience, Links, ProjectDetail, Projects, ResumeViewer, Skills } from "@/app/sections";
+import { Blog, BlogPost, Contact, ContactModal, Experience, Links, MediaViewer, ProjectDetail, Projects, ResumeViewer, Skills } from "@/app/sections";
 import { useHashSectionFocus } from "@/hooks/useHashSectionFocus";
 import { usePageSwitch } from "@/hooks/usePage";
 import { useProjectRoute } from "@/hooks/useProjectRoute";
@@ -41,6 +42,7 @@ export function App() {
   return (
     <div className="relative min-h-screen">
       <OnDemand component={ContactModal} event={OPEN_CONTACT_EVENT} />
+      <OnDemand component={MediaViewer} event={OPEN_MEDIA_EVENT} />
 
       <CustomCursor />
       <TooltipLayer />

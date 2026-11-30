@@ -1,10 +1,12 @@
-import { ArrowUp, Bug, Check, Copy, ExternalLink, FileText, Link2, Quote, Search } from "lucide-react";
+import { ArrowUp, Bug, Check, Copy, Download, ExternalLink, FileText, Film, Image as ImageIcon, Link2, Quote, Search } from "lucide-react";
 import type { ComponentType, KeyboardEvent as ReactKeyboardEvent } from "react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
 import { openContactModalWithQuote } from "@/components/contact/openContact";
 import { GithubIcon } from "@/components/icons/BrandIcons";
+import type { MediaTarget } from "@/components/media/openMedia";
+import { openMediaViewer, saveMedia } from "@/components/media/openMedia";
 import { useContent, useLocale } from "@/i18n/context";
 import type { Locale } from "@/i18n/locale";
 import { reportBugUrl, SITE_REPO_URL } from "@/lib/githubIssue";
@@ -27,10 +29,29 @@ interface MenuState {
    * ignores the pointer everywhere outside itself, closes when clicked outside and keeps focus within, so a
    * menu left outside it could not be used. */
   host: HTMLElement | null;
+  /** The image or video under the pointer, if the right-click landed on one. */
+  media: MediaTarget | null;
+  /** The right-click landed inside the media viewer, where "View" would only open what is already open. */
+  inViewer: boolean;
 }
 
 /** Which copy action was just done, so only that item shows the tick. */
 type Copied = "page" | "link" | "selection" | null;
+
+/** The image or video the right-click landed on, with the address the browser actually loaded. */
+function findMedia(target: HTMLElement): MediaTarget | null {
+  const video = target.closest("video");
+  if (video) {
+    const src = video.currentSrc || video.src || video.querySelector("source")?.src || "";
+    return src ? { kind: "video", src } : null;
+  }
+  const image = target.closest("img");
+  if (image) {
+    const src = image.currentSrc || image.src;
+    return src ? { kind: "image", src } : null;
+  }
+  return null;
+}
 
 /** A search query longer than this is cut, so the address stays reasonable. */
 const SEARCH_MAX = 200;
@@ -186,6 +207,8 @@ export function ContextMenu() {
         linkHref: target.closest<HTMLAnchorElement>("a[href]")?.href ?? null,
         selection: window.getSelection()?.toString().trim() ?? "",
         host: target.closest<HTMLElement>('[role="dialog"]'),
+        media: findMedia(target),
+        inViewer: target.closest("[data-media-viewer]") !== null,
       });
       setCopied(null);
     }
@@ -290,6 +313,8 @@ export function ContextMenu() {
     close();
   }
 
+  const { media } = menu;
+
   // A window that has closed since the right-click takes the menu with it.
   if (menu.host && !menu.host.isConnected) return null;
 
@@ -337,6 +362,30 @@ export function ContextMenu() {
               onSelect={() => {
                 openContactModalWithQuote(selection);
                 close();
+              }}
+            />
+            <MenuSeparator />
+          </>
+        )}
+
+        {media && (
+          <>
+            {!menu.inViewer && (
+              <MenuItem
+                icon={media.kind === "video" ? Film : ImageIcon}
+                label={media.kind === "video" ? ui.contextMenu.viewVideo : ui.contextMenu.viewImage}
+                onSelect={() => {
+                  openMediaViewer(media);
+                  close();
+                }}
+              />
+            )}
+            <MenuItem
+              icon={Download}
+              label={media.kind === "video" ? ui.contextMenu.saveVideo : ui.contextMenu.saveImage}
+              onSelect={() => {
+                close();
+                void saveMedia(media).catch(() => {});
               }}
             />
             <MenuSeparator />

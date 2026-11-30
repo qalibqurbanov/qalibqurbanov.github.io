@@ -14,6 +14,7 @@ const loaders = {
   projectDetail: () => import("@/features/projects/ProjectDetail").then((m) => ({ default: m.ProjectDetail })),
   resume: () => import("@/features/resume/ResumeViewer").then((m) => ({ default: m.ResumeViewer })),
   contactModal: () => import("@/components/contact/ContactModal").then((m) => ({ default: m.ContactModal })),
+  mediaViewer: () => import("@/components/media/MediaViewer").then((m) => ({ default: m.MediaViewer })),
 };
 
 export const Experience = lazy(loaders.experience);
@@ -26,6 +27,7 @@ export const Links = lazy(loaders.links);
 export const ProjectDetail = lazy(loaders.projectDetail);
 export const ResumeViewer = lazy(loaders.resume);
 export const ContactModal = lazy(loaders.contactModal);
+export const MediaViewer = lazy(loaders.mediaViewer);
 
 /** Fetches the contact form, which is only mounted once asked for. */
 export function preloadDialogs(): Promise<unknown> {

@@ -12,6 +12,8 @@ interface ViewModalProps {
   title?: string;
   /** Tailwind max-width class for the window. */
   widthClass: string;
+  /** Tailwind padding classes for the space around the window; less space makes the window taller. */
+  padClass?: string;
   onClose: () => void;
   open?: boolean;
   /** Receives `close`, which plays the exit animation before calling `onClose`. */
@@ -24,6 +26,7 @@ interface ViewModalProps {
 export function ViewModal({
   title,
   widthClass,
+  padClass = "p-4 sm:p-8",
   onClose,
   open = true,
   children,
@@ -81,7 +84,7 @@ export function ViewModal({
 
           <div
             data-view-backdrop=""
-            className="flex min-h-0 flex-1 flex-col items-center p-4 sm:p-8"
+            className={`flex min-h-0 flex-1 flex-col items-center ${padClass}`}
           >
             <div
               data-view-backdrop=""
