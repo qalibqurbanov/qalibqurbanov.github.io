@@ -1,7 +1,10 @@
 import type { ReactNode } from "react";
 
-/** Inline markup: `**text**` is set heavier, `==text==` as a technical term in mono, and `[text](https://…)` as a link that opens in a new tab.
- * A link can sit inside a technical term: `==[GoldSrc](https://…)==` is a mono term that you can click. */
+import { blogHref } from "@/hooks/useProjectRoute";
+
+/** Inline markup: `**text**` is set heavier, `==text==` as a technical term in mono, `[text](https://…)` as a link that opens in a new tab,
+ * and `[text](blog:slug)` as a link to an article on this site, which opens in place. A link can sit inside a term or a heavier
+ * phrase: `==[GoldSrc](https://…)==` is a mono term that you can click. */
 export function renderEmphasis(text: string): ReactNode {
   return text
     .split(/(\*\*[^*]+\*\*|==.+?==)/g)
@@ -10,7 +13,7 @@ export function renderEmphasis(text: string): ReactNode {
       if (part.startsWith("**") && part.endsWith("**")) {
         return (
           <strong key={index} className="font-semibold text-text">
-            {part.slice(2, -2)}
+            {renderLinks(part.slice(2, -2))}
           </strong>
         );
       }
@@ -25,20 +28,29 @@ export function renderEmphasis(text: string): ReactNode {
     });
 }
 
-/** `[text](url)` becomes a link to another site (the address may itself hold a pair of brackets, as in `…/Half-Life_(video_game)`), in a new tab, underlined softly and lit when pointed at. */
+const LINK_SPLIT = /(\[[^\]]+\]\((?:https?:\/\/(?:[^()\s]|\([^()\s]*\))+|blog:[a-z0-9-]+)\))/g;
+const LINK_PARTS = /^\[([^\]]+)\]\((https?:\/\/(?:[^()\s]|\([^()\s]*\))+|blog:[a-z0-9-]+)\)$/;
+const LINK_CLASS =
+  "underline decoration-current/40 underline-offset-4 transition-[text-decoration-color,color] duration-200 hover:text-accent-2 hover:decoration-current";
+
+/** `[text](url)` becomes a link to another site (the address may itself hold a pair of brackets, as in `…/Half-Life_(video_game)`), in a new
+ * tab; `[text](blog:slug)` becomes a link to that article here, in the same tab, in the cyan of the clickable terms around it (even
+ * inside a heavier phrase, which is otherwise white). Both are underlined softly and lit when pointed at. */
 function renderLinks(text: string): ReactNode {
-  return text.split(/(\[[^\]]+\]\(https?:\/\/(?:[^()\s]|\([^()\s]*\))+\))/g).map((part, index) => {
-    const link = /^\[([^\]]+)\]\((https?:\/\/(?:[^()\s]|\([^()\s]*\))+)\)$/.exec(part);
+  return text.split(LINK_SPLIT).map((part, index) => {
+    const link = LINK_PARTS.exec(part);
     if (!link) return part;
+    const [, label, target] = link;
+    if (target.startsWith("blog:")) {
+      return (
+        <a key={index} href={blogHref(target.slice(5))} className={`${LINK_CLASS} text-accent`}>
+          {label}
+        </a>
+      );
+    }
     return (
-      <a
-        key={index}
-        href={link[2]}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="underline decoration-current/40 underline-offset-4 transition-[text-decoration-color,color] duration-200 hover:text-accent-2 hover:decoration-current"
-      >
-        {link[1]}
+      <a key={index} href={target} target="_blank" rel="noopener noreferrer" className={LINK_CLASS}>
+        {label}
       </a>
     );
   });

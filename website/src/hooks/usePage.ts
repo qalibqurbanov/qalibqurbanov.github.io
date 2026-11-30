@@ -19,7 +19,7 @@ function fromHash(): Page | null {
   return (PAGES as readonly string[]).includes(id) ? (id as Page) : null;
 }
 
-/** The page behind a full-page view that is opened by a link: a project sits on Projects, an article on Writing. */
+/** The page behind a full-page view that is opened by a link: a project sits on Projects, an article on Blog. */
 function initialPage(): Page {
   const { hash, pathname } = window.location;
   const view = isNotFoundPage() ? null : parseViewPath(pathname);

@@ -122,6 +122,10 @@ function redirectHtml(target: string): string {
 }
 
 const escapeAttr = (value: string) => value.replace(/&/g, "&amp;").replace(/"/g, "&quot;");
+const escapeText = (value: string) => value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+/** Article text without its inline markup (`**bold**`, `==term==`, `[text](url)`), for the plain-text copy of the page. */
+const plainText = (value: string) =>
+  value.replace(/\*\*|==/g, "").replace(/\[([^\]]+)\]\((?:[^()\s]|\([^()\s]*\))+\)/g, "$1");
 
 /** The few font files the first screen needs, per language, so they start downloading with the HTML
  * instead of waiting for the CSS and the script. Names are matched in the build's hashed assets. */
@@ -238,7 +242,7 @@ type ViewKind = "projects" | "blog";
 interface ViewContent {
   profile: { name: string };
   projects: Array<{ slug: string; title: string; kind: string; description?: string; repoUrl?: string; tags: string[] }>;
-  blogPosts: Array<{ slug: string; title: string; excerpt: string; date: string }>;
+  blogPosts: Array<{ slug: string; title: string; excerpt: string; cover?: { src: string }; body: Array<{ type: string; text?: string; title?: string }> }>;
 }
 
 interface ViewPage {
@@ -302,7 +306,7 @@ function viewHtml(template: string, assets: string[], page: LocalePage, content:
     "@type": "BlogPosting",
     headline: post.title,
     description: post.excerpt,
-    datePublished: post.date,
+    ...(post.cover ? { image: SITE_URL + post.cover.src } : {}),
     url,
     mainEntityOfPage: url,
     inLanguage: page.code,
@@ -322,8 +326,9 @@ function viewHtml(template: string, assets: string[], page: LocalePage, content:
       structuredData: article,
       plainText: [
         `<h1>${post.title}</h1>`,
-        `<p><time datetime="${post.date}">${post.date}</time></p>`,
         `<p>${post.excerpt}</p>`,
+        // The text itself, so tools that only read the HTML get the whole article.
+        ...post.body.flatMap((block) => (block.type === "accordion" ? [`<h2>${escapeText(block.title ?? "")}</h2>`] : block.text ? [block.type === "h" || block.type === "section" ? `<h2>${escapeText(block.text)}</h2>` : `<p>${escapeText(plainText(block.text))}</p>`] : [])),
         `<p><a href="${home}">${content.profile.name}</a></p>`,
       ],
     },
