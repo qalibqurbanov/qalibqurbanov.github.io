@@ -316,7 +316,7 @@
   background-repeat: repeat-y;
   background-image:
     linear-gradient(to bottom, transparent 0%, var(--color-accent) 22%, transparent 46%, var(--color-accent-2) 70%, transparent 100%),
-    linear-gradient(to bottom, transparent 0%, #8b5cf6 30%, transparent 55%, #2ee6a6 80%, transparent 100%),
+    linear-gradient(to bottom, transparent 0%, #7950d6 30%, transparent 55%, #2ee6a6 80%, transparent 100%),
     linear-gradient(to bottom, transparent 0%, var(--color-accent-2) 35%, transparent 60%, var(--color-accent) 85%, transparent 100%);
   background-size:
     100% 520px,

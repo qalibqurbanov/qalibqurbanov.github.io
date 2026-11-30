@@ -12,7 +12,7 @@
   background:
     radial-gradient(60% 52% at 90% -4%, color-mix(in srgb, var(--color-accent) 30%, transparent), transparent 72%),
     radial-gradient(58% 58% at 4% 104%, color-mix(in srgb, var(--color-accent-2) 24%, transparent), transparent 72%),
-    radial-gradient(48% 44% at 62% 58%, color-mix(in srgb, #8b5cf6 13%, transparent), transparent 72%),
+    radial-gradient(48% 44% at 62% 58%, color-mix(in srgb, #7950d6 13%, transparent), transparent 72%),
     radial-gradient(40% 36% at 36% -6%, color-mix(in srgb, var(--color-accent) 10%, transparent), transparent 74%),
     linear-gradient(160deg, color-mix(in srgb, var(--color-accent) 7%, #fbfaff) 0%, var(--color-bg) 42%, color-mix(in srgb, var(--color-accent-2) 8%, #fbfaff) 100%);
 }
@@ -31,7 +31,7 @@
 }
 
 [data-theme="light"] .card-mesh i:nth-child(2) {
-  background: color-mix(in srgb, #8b5cf6 55%, var(--color-accent-2) 45%);
+  background: color-mix(in srgb, #7950d6 55%, var(--color-accent-2) 45%);
   opacity: 0.55;
 }
 
@@ -54,8 +54,7 @@
   box-shadow: 0 8px 22px -10px color-mix(in srgb, var(--color-accent) 70%, transparent);
 }
 
-[data-theme="light"] .tile-icon,
-[data-theme="light"] .stat-figure.fig-fill:hover {
+[data-theme="light"] .tile-icon {
   filter: drop-shadow(0 0 12px color-mix(in srgb, var(--color-accent) 40%, transparent));
 }
 
@@ -78,7 +77,7 @@
    coloured glass (the dark theme’s soft tones are light colours made for a dark page). */
 [data-theme="light"] .side-card {
   --soft-blue: color-mix(in srgb, var(--color-accent) 74%, var(--color-text));
-  --soft-violet: color-mix(in srgb, #7c3aed 76%, var(--color-text));
+  --soft-violet: color-mix(in srgb, #6c32cf 76%, var(--color-text));
 }
 
 [data-theme="light"] .title-tone {

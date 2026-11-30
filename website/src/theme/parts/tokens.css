@@ -9,15 +9,15 @@
   --color-surface: #11111c;
   --color-surface-2: #1a1a2a;
   --color-border: #2a2a40;
-  --color-accent: #00e5ff;
-  --color-accent-2: #ff2e97;
+  --color-accent: #00c7de;
+  --color-accent-2: #de2884;
   --color-on-accent: #04040a;
   --color-text: #e9e9f5;
   --color-muted: #9494b0;
-  --color-danger: #ff4d6d;
-  --color-syn-type: #00e5ff;
-  --color-syn-number: #ff2e97;
-  --neon-glow: color-mix(in srgb, #00e5ff 60%, transparent);
+  --color-danger: #e0445f;
+  --color-syn-type: #00c7de;
+  --color-syn-number: #de2884;
+  --neon-glow: color-mix(in srgb, #00c7de 60%, transparent);
 }
 
 [data-theme="light"] {
@@ -25,15 +25,15 @@
   --color-surface: #ffffff;
   --color-surface-2: #ebeaf5;
   --color-border: #d8d6e8;
-  --color-accent: #0096b8;
-  --color-accent-2: #d4007c;
+  --color-accent: #0085a3;
+  --color-accent-2: #bb006e;
   --color-on-accent: #ffffff;
   --color-text: #15151f;
   --color-muted: #5d5b78;
-  --color-danger: #c4132f;
-  --color-syn-type: #0096b8;
-  --color-syn-number: #d4007c;
-  --neon-glow: color-mix(in srgb, #00b4dc 55%, transparent);
+  --color-danger: #ad1029;
+  --color-syn-type: #0085a3;
+  --color-syn-number: #bb006e;
+  --neon-glow: color-mix(in srgb, #009ec2 55%, transparent);
 }
 
 [data-theme="dark"] {
@@ -41,13 +41,13 @@
   --color-surface: #11111c;
   --color-surface-2: #1a1a2a;
   --color-border: #2a2a40;
-  --color-accent: #00e5ff;
-  --color-accent-2: #ff2e97;
+  --color-accent: #00c7de;
+  --color-accent-2: #de2884;
   --color-on-accent: #04040a;
   --color-text: #e9e9f5;
   --color-muted: #9494b0;
-  --color-danger: #ff4d6d;
-  --color-syn-type: #00e5ff;
-  --color-syn-number: #ff2e97;
-  --neon-glow: color-mix(in srgb, #00e5ff 60%, transparent);
+  --color-danger: #e0445f;
+  --color-syn-type: #00c7de;
+  --color-syn-number: #de2884;
+  --neon-glow: color-mix(in srgb, #00c7de 60%, transparent);
 }

@@ -13,11 +13,25 @@ function scrambled(text: string, revealed: number): string {
 /** Text that decodes into itself: every letter starts as a random code character and the real ones
  * settle in from left to right. It plays once when it appears (after `delay`) and again whenever the
  * pointer comes over it. Screen readers get the plain text from the parent's label, so mark the parent
- * with `aria-label`, and give this a `key` that follows the text so a new text starts afresh. */
+ * with `aria-label`. When the text changes (another language), the new one is shown straight away. */
 export function ScrambleText({ text, delay = 0, duration = 900, playOnMount = true }: { text: string; delay?: number; duration?: number; playOnMount?: boolean }) {
   const reduced = prefersReducedMotion();
   const [shown, setShown] = useState(() => (playOnMount && !reduced ? scrambled(text, 0) : text));
   const timers = useRef<{ start: number; tick: number }>({ start: 0, tick: 0 });
+
+  // A new text (another language) is shown at once, and any decoding still running on the old one stops.
+  const [lastText, setLastText] = useState(text);
+  if (text !== lastText) {
+    setLastText(text);
+    setShown(text);
+  }
+  useEffect(() => {
+    const current = timers.current;
+    return () => {
+      window.clearTimeout(current.start);
+      window.clearInterval(current.tick);
+    };
+  }, [text]);
 
   const play = useCallback(() => {
     if (reduced) return;
