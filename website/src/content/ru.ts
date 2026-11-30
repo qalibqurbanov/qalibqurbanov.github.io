@@ -281,19 +281,23 @@ const ru: Content = {
       "body": [
         {
           "type": "p",
-          "text": "Привет! Одно из того, чем я люблю заниматься в свободное время, это создание карт для Counter-Strike. Я начал примерно в **2013–2014** годах под ником **RoyZ** и много лет делал карты для **движка GoldSrc**."
+          "text": "Привет и добро пожаловать! Эта запись о хобби, которое со мной уже много лет, так что устраивайтесь поудобнее и наслаждайтесь небольшим путешествием в прошлое."
         },
         {
           "type": "p",
-          "text": "Мои карты можно играть в большинстве игр на GoldSrc, но главным для меня всегда был **Counter-Strike 1.6**. Начинал я со **speedrun-карт**, где цель в том, чтобы как можно быстрее добраться до финиша, используя механику передвижения в игре. Позже я увлёкся **surf-картами**, где игроки скользят по наклонным рампам и за счёт набранной скорости продвигаются к финишу."
+          "text": "Одно из того, чем я люблю заниматься в свободное время, это создание карт для Counter-Strike. Я начал примерно в **2013–2014** годах под ником **RoyZ** и много лет делал карты для **[движка GoldSrc](https://developer.valvesoftware.com/wiki/Valve_Hammer_Editor_(GoldSrc))**."
         },
         {
           "type": "p",
-          "text": "За эти годы мне также довелось поработать над несколькими картами вместе с авторами из Бразилии, России и других стран. Некоторые из них до сих пор играют на популярных surf-серверах, в том числе на **Surf Gateway**, где собираются игроки со всего мира."
+          "text": "Мои карты можно играть в большинстве игр на GoldSrc, но главным для меня всегда был **[Counter-Strike 1.6](https://en.wikipedia.org/wiki/Counter-Strike_(video_game))**. Начинал я со **[bhop speedrun-карт](https://wiki.sourceruns.org/Bunnyhopping.html)**, где цель в том, чтобы как можно быстрее добраться до финиша, используя механику передвижения в игре. Позже я увлёкся **[surf speedrun-картами](https://en.wikipedia.org/wiki/Counter-Strike_surfing)**, где игроки скользят по наклонным рампам и за счёт набранной скорости продвигаются к финишу."
         },
         {
           "type": "p",
-          "text": "Начинал я в **Valve Hammer Editor**, а позже перешёл на **J.A.C.K.**. Почти на каждой карте есть моя подпись, **Map By RoyZ**, обычно рядом с флагом Азербайджана (а иногда и Турции)."
+          "text": "За эти годы мне также довелось поработать над несколькими картами вместе с авторами из Бразилии, России и других стран. Некоторые из них до сих пор играют на популярных surf-серверах, в том числе на **[Surf Gateway](https://speedrun.eu/)**, где собираются игроки со всего мира."
+        },
+        {
+          "type": "p",
+          "text": "Начинал я в **[Valve Hammer Editor](https://developer.valvesoftware.com/wiki/Valve_Hammer_Editor_(GoldSrc))**, а позже перешёл на **[J.A.C.K.](https://jack.hlfx.ru/en/)**. Почти на каждой карте есть моя подпись, **Map By RoyZ**, обычно рядом с флагом Азербайджана (а иногда и Турции)."
         },
         {
           "type": "p",
@@ -327,7 +331,9 @@ const ru: Content = {
             {
               "type": "video",
               "title": "surf_nightway: видео на YouTube",
-              "youtube": "J-yuu-iOrFc"
+              "youtube": "J-yuu-iOrFc",
+              "source": "Surf Gateway",
+              "author": "Я"
             },
             {
               "type": "gallery",
@@ -464,7 +470,9 @@ const ru: Content = {
             {
               "type": "video",
               "title": "surf_fallway: видео на YouTube",
-              "youtube": "6t0mjKb2DlE"
+              "youtube": "6t0mjKb2DlE",
+              "source": "Surf Gateway",
+              "author": "Я"
             },
             {
               "type": "gallery",
@@ -666,6 +674,8 @@ const ru: Content = {
               "type": "video",
               "title": "surf_0way: видео на YouTube",
               "youtube": "v695L2z8dl4",
+              "source": "Surf Gateway",
+              "author": "Я",
               "start": 73,
               "end": 90
             },
@@ -773,6 +783,9 @@ const ru: Content = {
               "type": "video",
               "title": "surf_mixedway: видео на YouTube",
               "youtube": "Vxrbew-QgVU",
+              "source": "Surf Gateway",
+              "author": "Я и Hamburglar",
+              "authorFlag": "BR",
               "start": 0,
               "end": 42
             },
@@ -952,7 +965,9 @@ const ru: Content = {
               "type": "video",
               "title": "surf_lastway: видео на YouTube",
               "youtube": "pLM_VSHTKt0",
-              "start": 90,
+              "source": "Surf Gateway",
+              "author": "Я",
+              "start": 91,
               "end": 105
             },
             {
@@ -1047,6 +1062,8 @@ const ru: Content = {
               "type": "video",
               "title": "surf_simulatedway: видео на YouTube",
               "youtube": "iFh29TnLsgs",
+              "source": "Surf Gateway",
+              "author": "Я",
               "start": 46,
               "end": 78
             },
@@ -1278,6 +1295,9 @@ const ru: Content = {
     blogList: {
       readArticle: "Читать статью",
       backToWriting: "Назад к блогу",
+      videoSource: { label: "Источник", value: "YouTube-канал {name}" },
+      videoTimecode: { label: "Таймкод", value: "{range}" },
+      videoAuthor: { label: "Автор", value: "{name}" },
       prev: "Предыдущая статья",
       next: "Следующая статья",
       headline: "Понемногу обо всём",

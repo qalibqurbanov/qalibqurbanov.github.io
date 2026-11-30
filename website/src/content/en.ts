@@ -280,19 +280,23 @@ const en: Content = {
       "body": [
         {
           "type": "p",
-          "text": "Hey! One of the things I've enjoyed doing in my free time is making maps for Counter-Strike. I got into it around **2013–2014**, under the nickname **RoyZ**, and spent quite a few years creating maps for the **GoldSrc engine**."
+          "text": "Hey, and welcome! This one is about a hobby that has been with me for a long time, so get comfortable and enjoy a small trip back in time."
         },
         {
           "type": "p",
-          "text": "I make maps that are playable in most games using GoldSrc, but my main focus has always been **Counter-Strike 1.6**. I started with **speedrun maps**, where the goal is to reach the finish as quickly as possible using the game's movement mechanics. Later, I got into **surf mapping**, where players slide along angled ramps and use their momentum to make their way to the finish."
+          "text": "One of the things I've enjoyed doing in my free time is making maps for Counter-Strike. I got into it around **2013–2014**, under the nickname **RoyZ**, and spent quite a few years creating maps for the **[GoldSrc engine](https://developer.valvesoftware.com/wiki/Valve_Hammer_Editor_(GoldSrc))**."
         },
         {
           "type": "p",
-          "text": "Over the years, I also had the chance to work on a few maps with creators from Brazil, Russia and other countries. Some of them are still played on popular surf servers, including **Surf Gateway**, where players from all over the world come together."
+          "text": "I make maps that are playable in most games using GoldSrc, but my main focus has always been **[Counter-Strike 1.6](https://en.wikipedia.org/wiki/Counter-Strike_(video_game))**. I started with **[bhop speedrun maps](https://wiki.sourceruns.org/Bunnyhopping.html)**, where the goal is to reach the finish as quickly as possible using the game's movement mechanics. Later, I got into **[surf speedrun mapping](https://en.wikipedia.org/wiki/Counter-Strike_surfing)**, where players slide along angled ramps and use their momentum to make their way to the finish."
         },
         {
           "type": "p",
-          "text": "I started out with **Valve Hammer Editor** and later switched to **J.A.C.K.**. Almost every map has my signature, **Map By RoyZ**, usually alongside the Azerbaijani flag (and sometimes the Turkish one)."
+          "text": "Over the years, I also had the chance to work on a few maps with creators from Brazil, Russia and other countries. Some of them are still played on popular surf servers, including **[Surf Gateway](https://speedrun.eu/)**, where players from all over the world come together."
+        },
+        {
+          "type": "p",
+          "text": "I started out with **[Valve Hammer Editor](https://developer.valvesoftware.com/wiki/Valve_Hammer_Editor_(GoldSrc))** and later switched to **[J.A.C.K.](https://jack.hlfx.ru/en/)**. Almost every map has my signature, **Map By RoyZ**, usually alongside the Azerbaijani flag (and sometimes the Turkish one)."
         },
         {
           "type": "p",
@@ -326,7 +330,9 @@ const en: Content = {
             {
               "type": "video",
               "title": "surf_nightway: video on YouTube",
-              "youtube": "J-yuu-iOrFc"
+              "youtube": "J-yuu-iOrFc",
+              "source": "Surf Gateway",
+              "author": "Me"
             },
             {
               "type": "gallery",
@@ -463,7 +469,9 @@ const en: Content = {
             {
               "type": "video",
               "title": "surf_fallway: video on YouTube",
-              "youtube": "6t0mjKb2DlE"
+              "youtube": "6t0mjKb2DlE",
+              "source": "Surf Gateway",
+              "author": "Me"
             },
             {
               "type": "gallery",
@@ -665,6 +673,8 @@ const en: Content = {
               "type": "video",
               "title": "surf_0way: video on YouTube",
               "youtube": "v695L2z8dl4",
+              "source": "Surf Gateway",
+              "author": "Me",
               "start": 73,
               "end": 90
             },
@@ -772,6 +782,9 @@ const en: Content = {
               "type": "video",
               "title": "surf_mixedway: video on YouTube",
               "youtube": "Vxrbew-QgVU",
+              "source": "Surf Gateway",
+              "author": "Me & Hamburglar",
+              "authorFlag": "BR",
               "start": 0,
               "end": 42
             },
@@ -951,7 +964,9 @@ const en: Content = {
               "type": "video",
               "title": "surf_lastway: video on YouTube",
               "youtube": "pLM_VSHTKt0",
-              "start": 90,
+              "source": "Surf Gateway",
+              "author": "Me",
+              "start": 91,
               "end": 105
             },
             {
@@ -1046,6 +1061,8 @@ const en: Content = {
               "type": "video",
               "title": "surf_simulatedway: video on YouTube",
               "youtube": "iFh29TnLsgs",
+              "source": "Surf Gateway",
+              "author": "Me",
               "start": 46,
               "end": 78
             },
@@ -1277,6 +1294,9 @@ const en: Content = {
     blogList: {
       readArticle: "Read article",
       backToWriting: "Back to Blog",
+      videoSource: { label: "Source", value: "{name}'s YouTube channel" },
+      videoTimecode: { label: "Timecode", value: "{range}" },
+      videoAuthor: { label: "Author", value: "{name}" },
       prev: "Previous article",
       next: "Next article",
       headline: "A Bit of Everything",

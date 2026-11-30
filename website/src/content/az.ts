@@ -281,19 +281,23 @@ const az: Content = {
       "body": [
         {
           "type": "p",
-          "text": "Salam! Boş vaxtlarımda görməyi sevdiyim işlərdən biri Counter-Strike üçün xəritələr hazırlamaqdır. Buna təxminən **2013–2014**-cü illərdə, **RoyZ** ləqəbi ilə başladım və uzun illər **GoldSrc mühərriki** üçün xəritələr hazırladım."
+          "text": "Salam, xoş gəlmisiniz! Bu yazı uzun illərdir mənimlə olan bir hobbi haqqındadır, ona görə rahat oturun və keçmişə kiçik bir səyahətin zövqünü çıxarın."
         },
         {
           "type": "p",
-          "text": "Hazırladığım xəritələr GoldSrc istifadə edən oyunların çoxunda oynanılır, amma əsas diqqətim həmişə **Counter-Strike 1.6** üzərində olub. İşə **speedrun xəritələri** ilə başladım. Onlarda məqsəd oyunun hərəkət mexanikasından istifadə edərək finişə mümkün qədər tez çatmaqdır. Sonra **surf xəritələrinə** keçdim. Burada oyunçular maili rampalar üzərində sürüşür və topladıqları sürətlə finişə doğru irəliləyirlər."
+          "text": "Boş vaxtlarımda görməyi sevdiyim işlərdən biri Counter-Strike üçün xəritələr hazırlamaqdır. Buna təxminən **2013–2014**-cü illərdə, **RoyZ** ləqəbi ilə başladım və uzun illər **[GoldSrc mühərriki](https://developer.valvesoftware.com/wiki/Valve_Hammer_Editor_(GoldSrc))** üçün xəritələr hazırladım."
         },
         {
           "type": "p",
-          "text": "İllər ərzində Braziliya, Rusiya və digər ölkələrdən olan müəlliflərlə bir neçə xəritə üzərində birlikdə işləmək imkanım da oldu. Onların bəziləri hələ də populyar surf serverlərində, o cümlədən dünyanın hər yerindən oyunçuların bir araya gəldiyi **Surf Gateway**-də oynanılır."
+          "text": "Hazırladığım xəritələr GoldSrc istifadə edən oyunların çoxunda oynanılır, amma əsas diqqətim həmişə **[Counter-Strike 1.6](https://en.wikipedia.org/wiki/Counter-Strike_(video_game))** üzərində olub. İşə **[bhop speedrun xəritələri](https://wiki.sourceruns.org/Bunnyhopping.html)** ilə başladım. Onlarda məqsəd oyunun hərəkət mexanikasından istifadə edərək finişə mümkün qədər tez çatmaqdır. Sonra **[surf speedrun xəritələrinə](https://en.wikipedia.org/wiki/Counter-Strike_surfing)** keçdim. Burada oyunçular maili rampalar üzərində sürüşür və topladıqları sürətlə finişə doğru irəliləyirlər."
         },
         {
           "type": "p",
-          "text": "İşə **Valve Hammer Editor** ilə başladım, sonra isə **J.A.C.K.**-ə keçdim. Demək olar ki, hər xəritədə mənim imzam, **Map By RoyZ** var, adətən Azərbaycan bayrağı ilə (bəzən isə Türkiyə bayrağı ilə) yanaşı."
+          "text": "İllər ərzində Braziliya, Rusiya və digər ölkələrdən olan müəlliflərlə bir neçə xəritə üzərində birlikdə işləmək imkanım da oldu. Onların bəziləri hələ də populyar surf serverlərində, o cümlədən dünyanın hər yerindən oyunçuların bir araya gəldiyi **[Surf Gateway](https://speedrun.eu/)**-də oynanılır."
+        },
+        {
+          "type": "p",
+          "text": "İşə **[Valve Hammer Editor](https://developer.valvesoftware.com/wiki/Valve_Hammer_Editor_(GoldSrc))** ilə başladım, sonra isə **[J.A.C.K.](https://jack.hlfx.ru/en/)**-ə keçdim. Demək olar ki, hər xəritədə mənim imzam, **Map By RoyZ** var, adətən Azərbaycan bayrağı ilə (bəzən isə Türkiyə bayrağı ilə) yanaşı."
         },
         {
           "type": "p",
@@ -327,7 +331,9 @@ const az: Content = {
             {
               "type": "video",
               "title": "surf_nightway: YouTube-da video",
-              "youtube": "J-yuu-iOrFc"
+              "youtube": "J-yuu-iOrFc",
+              "source": "Surf Gateway",
+              "author": "Mən"
             },
             {
               "type": "gallery",
@@ -464,7 +470,9 @@ const az: Content = {
             {
               "type": "video",
               "title": "surf_fallway: YouTube-da video",
-              "youtube": "6t0mjKb2DlE"
+              "youtube": "6t0mjKb2DlE",
+              "source": "Surf Gateway",
+              "author": "Mən"
             },
             {
               "type": "gallery",
@@ -666,6 +674,8 @@ const az: Content = {
               "type": "video",
               "title": "surf_0way: YouTube-da video",
               "youtube": "v695L2z8dl4",
+              "source": "Surf Gateway",
+              "author": "Mən",
               "start": 73,
               "end": 90
             },
@@ -773,6 +783,9 @@ const az: Content = {
               "type": "video",
               "title": "surf_mixedway: YouTube-da video",
               "youtube": "Vxrbew-QgVU",
+              "source": "Surf Gateway",
+              "author": "Mən və Hamburglar",
+              "authorFlag": "BR",
               "start": 0,
               "end": 42
             },
@@ -952,7 +965,9 @@ const az: Content = {
               "type": "video",
               "title": "surf_lastway: YouTube-da video",
               "youtube": "pLM_VSHTKt0",
-              "start": 90,
+              "source": "Surf Gateway",
+              "author": "Mən",
+              "start": 91,
               "end": 105
             },
             {
@@ -1047,6 +1062,8 @@ const az: Content = {
               "type": "video",
               "title": "surf_simulatedway: YouTube-da video",
               "youtube": "iFh29TnLsgs",
+              "source": "Surf Gateway",
+              "author": "Mən",
               "start": 46,
               "end": 78
             },
@@ -1278,6 +1295,9 @@ const az: Content = {
     blogList: {
       readArticle: "Məqaləni oxu",
       backToWriting: "Bloqa qayıt",
+      videoSource: { label: "Mənbə", value: "{name}-in YouTube kanalı" },
+      videoTimecode: { label: "Vaxt kodu", value: "{range}" },
+      videoAuthor: { label: "Müəllif", value: "{name}" },
       prev: "Əvvəlki məqalə",
       next: "Növbəti məqalə",
       headline: "Hər şeydən bir az",
