@@ -41,8 +41,6 @@ export interface ExperienceLink {
   description?: string;
   /** The project's own logo (a path under public/); its initials stand in without one. */
   logo?: string;
-  /** Some of what I built or added in the project, one line each; shown in the hover under its own heading. */
-  work?: string[];
 }
 
 export interface ExperienceItem {
@@ -91,22 +89,49 @@ export type SkillCategory = "backend" | "tools";
 
 export type SkillGroups = Record<SkillCategory, string[]>;
 
+/** One piece of an article: a paragraph, a subheading, a picture with an optional caption, a grid of pictures, or a video. In text, `**bold**` is
+ * emphasised (see renderEmphasis). */
+export type PostBlock =
+  | { type: "p"; text: string }
+  | { type: "h"; text: string }
+  /** The start of a bigger part of the article (e.g. one map in a series): a ruled, prominent heading. */
+  | { type: "section"; text: string }
+  | { type: "img"; src: string; alt: string; caption?: string }
+  | { type: "gallery"; title?: string; images: Array<{ src: string; alt: string }> }
+  /** A part that folds open on a click, in the style of the Experience page: a bar with a small picture, the title and
+   * short notes (e.g. "1 video", "26 screenshots"), and the blocks inside. `open` makes it start unfolded. */
+  | { type: "accordion"; title: string; image?: string; meta?: string[]; links?: PostLink[]; open?: boolean; blocks: PostBlock[] }
+  /** A list of links, one per line. */
+  | { type: "links"; items: PostLink[] }
+  /** A YouTube video, optionally only the part from `start` to `end` (seconds). */
+  | { type: "video"; youtube: string; title: string; start?: number; end?: number };
+
+/** A link in an article. `kind` picks the icon and look: "toplist" is the main one (accent, a beating trophy), "info" a quiet one. */
+export interface PostLink {
+  label: string;
+  href: string;
+  kind: "toplist" | "info";
+}
+
 export interface BlogPost {
   /** Stable id of the article; the same in every language. It forms the article's link. */
   slug: string;
   title: string;
+  /** One or two sentences: shown in the list and as the lead of the article. */
   excerpt: string;
-  date: string;
-  url: string;
-  /** Optional highlighted code snippet rendered under the excerpt. */
-  codeSnippet?: {
-    filename: string;
-    code: string;
-  };
+  /** What the article is about, one or a few words each; shown as cyan pills on its card and over its title. */
+  tags?: string[];
+  /** Optional picture shown on the article's card in the Blog list. */
+  cover?: { src: string; alt: string };
+  body: PostBlock[];
 }
 
 export interface SectionHeadingText {
   title: string;
+  /** The page's opening line, big and in the gradient. */
+  headline?: string;
+  /** A short lead under the headline; `**words**` are lit. */
+  intro?: string;
 }
 
 /** Small UI microcopy that isn't "content" per se but still needs translating. */
@@ -117,7 +142,7 @@ export interface UiStrings {
     highlightWord: string;
   };
   /** The Home page: its short introduction, the label of its third big figure (the ecosystem) and the titles of its three chapters. */
-  home: { intro: string; ecosystem: string; chapters: [string, string, string] };
+  home: { intro: string; ecosystem: string; chapters: [string, string, string]; /** The band under the figures: what my work is made of day to day, and its label. */ dayToDay: { label: string; items: string[] } };
   /** The Links page, opened from the picture in the menu: every place I can be found, in one list. */
   links: { title: string; intro: string; profiles: string; contact: string };
   sections: {
@@ -132,7 +157,7 @@ export interface UiStrings {
   /** The note under the skills tabs: what is being learned right now. */
   skillsLearning: string;
   /** Labels in the experience list: the "current job" pill and the two detail captions. */
-  experienceLabels: { currentlyAt: string; now: string; results: string; publicProjects: string; stack: string; projectPurpose: string; projectWork: string };
+  experienceLabels: { currentlyAt: string; now: string; results: string; publicProjects: string; stack: string };
   contact: {
     /** The big headline, in two parts: the second one gets the colour gradient. */
     headlineLead: string;
@@ -211,7 +236,22 @@ export interface UiStrings {
     backToWriting: string;
     prev: string;
     next: string;
-    published: string;
+    /** The big line at the top of the Blog page, in the same gradient display type as the Home and Contact headlines. */
+    headline: string;
+    /** A few lines under it; **words** are highlighted. */
+    intro: string;
+    /** The bar above the list: the article count and the list / grid switch. */
+    articles: string;
+    /** Screen-reader name of the tag buttons next to the article count. */
+    filterLabel: string;
+    view: string;
+    listView: string;
+    gridView: string;
+    /** The page numbers under the list. */
+    pagination: string;
+    page: string;
+    prevPage: string;
+    nextPage: string;
     notFoundTitle: string;
     notFoundBody: string;
   };
@@ -283,6 +323,11 @@ export interface UiStrings {
     openInNewTab: string;
     copyLinkAddress: string;
     linkAddressCopied: string;
+    /** Shown when the right-click lands on an image or a video. */
+    viewImage: string;
+    viewVideo: string;
+    saveImage: string;
+    saveVideo: string;
     /** Shown when text is selected. */
     copySelection: string;
     selectionCopied: string;

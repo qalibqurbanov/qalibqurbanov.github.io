@@ -6,6 +6,7 @@ import { renderEmphasis } from "@/components/ui/emphasis";
 import { Reveal } from "@/components/ui/Reveal";
 import { Section } from "@/components/ui/SectionHeading";
 import { resumeHref } from "@/hooks/useProjectRoute";
+import { IntroGlow } from "@/components/ui/IntroGlow";
 import { useContent } from "@/i18n/context";
 
 import { useCopy } from "./clipboard";
@@ -32,7 +33,7 @@ function FitHeadline({ text }: { text: string }) {
   }, [text]);
   // The room under the line (padding) keeps the gradient clip from cutting the tails of letters like "g".
   return (
-    <h3 ref={ref} className="contact-grad mt-4 w-fit whitespace-nowrap pb-[0.14em] font-display font-semibold leading-[1.18] tracking-tight" style={{ fontSize: "min(clamp(1.7rem, 4.6vw, 3.6rem), var(--fit, 99rem))" }}>
+    <h3 ref={ref} className="contact-grad w-fit whitespace-nowrap pb-[0.14em] font-display font-semibold leading-[1.18] tracking-tight" style={{ fontSize: "min(clamp(1.5rem, 3.4vw, 2.5rem), var(--fit, 99rem))" }}>
       {text}
     </h3>
   );
@@ -56,12 +57,18 @@ export function Contact() {
     <Section id="contact" title={ui.sections.contact.title}>
       <Reveal>
         <div className="mx-auto max-w-5xl">
-          <div className="flex flex-wrap items-center gap-3">
-            <span className="inline-flex items-center gap-2 rounded-full border border-border px-4 py-1.5 text-sm text-accent">
+          <div className="relative isolate">
+            <IntroGlow />
+            <FitHeadline text={`${c.headlineLead} ${c.headlineAccent}`} />
+            <p className="contact-body mt-3 text-balance text-[0.9375rem] leading-relaxed text-muted">{renderEmphasis(c.body)}</p>
+          </div>
+          {/* What I am open to, under the headline and its line: the pulsing status, then the kinds of work. */}
+          <div className="mt-5 flex flex-wrap items-center gap-3">
+            <span className="inline-flex items-center gap-2 line-accent rounded-full border px-4 py-1.5 text-sm text-accent">
               <span className="pulse-dot h-1.5 w-1.5 rounded-full bg-accent-2" aria-hidden="true" />
               {c.status}
             </span>
-            <span className="inline-flex items-center divide-x divide-border rounded-full border border-border text-sm text-accent">
+            <span className="inline-flex items-center line-accent divide-x divide-[var(--line)] rounded-full border text-sm text-accent">
               {c.openTo.map((kind) => (
                 <span key={kind} className="px-4 py-1.5">
                   {kind}
@@ -69,10 +76,8 @@ export function Contact() {
               ))}
             </span>
           </div>
-          <FitHeadline text={`${c.headlineLead} ${c.headlineAccent}`} />
-          <p className="contact-body mt-3 text-balance text-lg leading-relaxed text-muted">{renderEmphasis(c.body)}</p>
 
-          <div className="mt-7 border-t border-border">
+          <div className="mt-6">
             {rows.map((row) => {
               const inner = (
                 <>

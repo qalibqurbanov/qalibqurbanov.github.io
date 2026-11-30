@@ -1,8 +1,10 @@
 import type { CSSProperties, ReactNode } from "react";
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 
 import { renderEmphasis } from "@/components/ui/emphasis";
 import { Reveal } from "@/components/ui/Reveal";
+import { INTRO_HEADLINE_SIZE } from "@/components/ui/SectionHeading";
+import { IntroGlow } from "@/components/ui/IntroGlow";
 import { useContent } from "@/i18n/context";
 
 /** "3+ years" is shown as a big "3+" with "years" under it; a value that does not start with a number stays whole. */
@@ -49,6 +51,19 @@ function Band({ label, items, speed, reverse = false, eachLabel = false }: { lab
   const band = useRef<HTMLDivElement>(null);
   const track = useRef<HTMLDivElement>(null);
 
+  // `speed` is a pace in pixels per second, so a long list (a big stack) moves as calmly as a short one: the time of one
+  // loop is the length of one copy of the items divided by the pace, measured again whenever that length changes.
+  useLayoutEffect(() => {
+    const el = track.current;
+    const set = el?.firstElementChild;
+    if (!el || !(set instanceof HTMLElement)) return;
+    const measure = () => el.style.setProperty("--speed", `${Math.max(set.offsetWidth / speed, 1)}s`);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(set);
+    return () => observer.disconnect();
+  }, [speed]);
+
   // The pace is the animation's playback rate, eased towards its target a little each frame, so a hover
   // slows the band down smoothly instead of jerking it.
   useEffect(() => {
@@ -88,7 +103,7 @@ function Band({ label, items, speed, reverse = false, eachLabel = false }: { lab
 
   return (
     <div ref={band} className="home-band">
-      <div ref={track} className={`home-band-track ${reverse ? "is-reverse" : ""}`} style={{ "--speed": `${speed}s` } as CSSProperties}>
+      <div ref={track} className={`home-band-track ${reverse ? "is-reverse" : ""}`}>
         {[0, 1].map((copy) => (
           <ul key={copy} className="home-band-set" aria-hidden={copy === 1 || undefined}>
             {!eachLabel && <li className="home-band-label label">{label}</li>}
@@ -128,42 +143,47 @@ export function Home() {
     <section id="home" className="px-5 pt-8 sm:px-6 lg:px-10 lg:pt-14 xl:px-14">
       <div className="mx-auto max-w-4xl">
         <Reveal>
-          {/* The same headline as the one that closes the site (Contact): display type in the cyan-to-magenta gradient. The room under the line
+          <div className="relative isolate">
+            <IntroGlow />
+            {/* The same headline as the one that closes the site (Contact): display type in the cyan-to-magenta gradient. The room under the line
               (padding) keeps the gradient clip from cutting the tails of letters like "g". */}
-          <h1 className="contact-grad w-fit max-w-full pb-[0.14em] font-display font-semibold leading-[1.18] tracking-tight" style={{ fontSize: "clamp(1.7rem, 4.6vw, 3.6rem)" }}>
+          <h1 className="contact-grad w-fit max-w-full pb-[0.14em] font-display font-semibold leading-[1.18] tracking-tight" style={{ fontSize: INTRO_HEADLINE_SIZE }}>
             {taglineBefore}
             {ui.hero.highlightWord}
             {taglineAfter}
           </h1>
 
-          <p className="mt-5 text-base leading-relaxed text-muted">{renderEmphasis(ui.home.intro)}</p>
+            <p className="mt-3 text-[0.9375rem] leading-relaxed text-muted">{renderEmphasis(ui.home.intro)}</p>
+          </div>
 
-          <dl className="mt-8 grid grid-cols-3 gap-4 border-b border-border pb-7">
-            {figures.map((item, index) => (
-              <Figure key={item.label} index={index} label={item.label} figure={item.figure}>
-                {item.unit}
+          <div className="page-content">
+            <dl className="line-accent mt-8 grid grid-cols-3 gap-4 border-b pb-4">
+              {figures.map((item, index) => (
+                <Figure key={item.label} index={index} label={item.label} figure={item.figure}>
+                  {item.unit}
+                </Figure>
+              ))}
+            </dl>
+
+            <dl className="line-accent mt-5 grid grid-cols-1 gap-4 border-b pb-4 sm:grid-cols-3">
+              {/* Same three equal columns as the row above, so the columns line up in every language. */}
+              <Figure index={3} label={focus.label} figure={focus.value} small stack />
+              <Figure index={4} label={based.label} figure={city} small>
+                <span className="text-accent-2">{country}</span>
               </Figure>
-            ))}
-          </dl>
+              {job && (
+                <Figure index={5} label={ui.experienceLabels.currentlyAt} figure={job.org} small>
+                  <span className="text-accent-2">{job.role}</span>
+                </Figure>
+              )}
+            </dl>
 
-          <dl className="mt-7 grid grid-cols-1 gap-4 sm:grid-cols-3">
-            {/* Same three equal columns as the row above, so the columns line up in every language. */}
-            <Figure index={3} label={focus.label} figure={focus.value} small stack />
-            <Figure index={4} label={based.label} figure={city} small>
-              <span className="text-accent-2">{country}</span>
-            </Figure>
-            {job && (
-              <Figure index={5} label={ui.experienceLabels.currentlyAt} figure={job.org} small>
-                <span className="text-accent-2">{job.role}</span>
-              </Figure>
-            )}
-          </dl>
-
-          {/* Two slow bands, running opposite ways, that pause when pointed at: what I am open to (all kinds the same size,
-              none above the others) and the stack of my current job. */}
-          <div className="mt-8 space-y-3 border-t border-border pt-6">
-            <Band label={open.label} eachLabel speed={30} items={ui.contact.openTo.map((kind) => ({ text: kind, big: true }))} />
-            {job && <Band label={ui.experienceLabels.stack} eachLabel speed={38} reverse items={job.tags.map((tag) => ({ text: tag }))} />}
+            {/* Two slow bands, running opposite ways, that pause when pointed at: what I am open to (all kinds the same size,
+                none above the others) and what my work is made of day to day. */}
+            <div className="mt-5 space-y-3">
+              <Band label={open.label} eachLabel speed={22} items={ui.contact.openTo.map((kind) => ({ text: kind, big: true }))} />
+              <Band label={ui.home.dayToDay.label} eachLabel speed={26} reverse items={ui.home.dayToDay.items.map((text) => ({ text }))} />
+            </div>
           </div>
         </Reveal>
       </div>

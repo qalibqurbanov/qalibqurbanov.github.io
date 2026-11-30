@@ -53,7 +53,7 @@ export function Projects() {
   }
 
   return (
-    <Section id="projects" title={ui.sections.projects.title}>
+    <Section id="projects" title={ui.sections.projects.title} headline={ui.sections.projects.headline} intro={ui.sections.projects.intro}>
 
         {filterTags.length > 0 && (
           <div className="mb-6 flex flex-wrap items-center gap-x-5 gap-y-3">

@@ -169,18 +169,18 @@ export function Skills() {
   };
 
   return (
-    <Section id="skills" title={ui.sections.skills.title}>
+    <Section id="skills" title={ui.sections.skills.title} headline={ui.sections.skills.headline} intro={ui.sections.skills.intro}>
       <Reveal>
-        {/* Plain tabs on one hairline: a thin divider between them, a line under the open one, and the count as a
+        {/* Plain tabs: a thin divider between them, a line under the open one, and the count as a
             small tinted badge that takes the tab's colour when it is open. */}
-        <div role="tablist" aria-label={ui.sections.skills.title} className="mb-1 flex flex-wrap items-center border-b border-border">
+        <div role="tablist" aria-label={ui.sections.skills.title} className="mb-1 flex flex-wrap items-center">
           {tabs.map((tab, index) => {
             const selected = tab.id === active;
             // The learning tab is in the purple of the "now" pill, with its pulsing circle, so it reads as "on the way".
             const learningTab = tab.id === "learning";
             return (
               <Fragment key={tab.id}>
-                {index > 0 && <span aria-hidden="true" className="mx-5 h-5 w-px bg-border" />}
+                {index > 0 && <span aria-hidden="true" className="mx-5 h-5 w-px bg-[var(--line)]" />}
                 <button
                   id={`skills-tab-${tab.id}`}
                   type="button"

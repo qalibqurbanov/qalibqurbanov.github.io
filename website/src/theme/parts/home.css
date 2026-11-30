@@ -7,19 +7,6 @@
   letter-spacing: -0.02em;
   color: transparent;
   -webkit-text-stroke: 1.5px var(--color-text);
-  transition:
-    color 0.4s ease,
-    -webkit-text-stroke-color 0.4s ease;
-}
-
-.stat:hover .stat-figure {
-  color: var(--color-accent);
-  -webkit-text-stroke-color: var(--color-accent);
-}
-
-.stat:nth-child(2):hover .stat-figure {
-  color: var(--color-accent-2);
-  -webkit-text-stroke-color: var(--color-accent-2);
 }
 
 /* The story as chapters on a line; a chapter's node lights up when it is pointed at. */
@@ -47,7 +34,7 @@
   top: 0;
   bottom: 0;
   width: 1px;
-  background: var(--color-border);
+  background: color-mix(in srgb, var(--color-muted) 45%, transparent);
   pointer-events: none;
 }
 
@@ -161,50 +148,41 @@
 
 
 /* The figures are hollow. When the pointer is on the word itself (the figure is as wide as its word, not as wide
-   as its cell, so the empty space around it does nothing), a cyan-to-magenta colour rises into the letters from
-   below and then keeps sliding through them. */
+   as its cell, so the empty space around it does nothing), one plain colour rises into the letters from below, and
+   drains back down when the pointer leaves. Every figure, big or small, takes the same time. */
 .stat-figure.fig-fill {
+  --fill: var(--color-accent);
   display: inline-block;
   max-width: 100%;
   padding-bottom: 0.06em;
   color: transparent;
   -webkit-text-stroke: 1.5px var(--color-text);
-  background-image: linear-gradient(90deg, var(--color-accent), var(--color-accent-2), var(--color-accent));
-  background-repeat: repeat-x;
-  background-size: 200% 0%;
+  background-image: linear-gradient(var(--fill), var(--fill));
+  background-repeat: no-repeat;
+  background-size: 100% 0%;
   background-position: 0 100%;
   -webkit-background-clip: text;
   background-clip: text;
   cursor: default;
   transition:
-    background-size 0.6s cubic-bezier(0.22, 1, 0.36, 1),
-    -webkit-text-stroke-color 0.4s ease;
+    background-size 0.3s linear,
+    -webkit-text-stroke-color 0.3s linear;
 }
 
-/* Pointing at the cell, but not at the word, changes nothing (the page's other figures fill the whole cell). */
-.stat:hover .stat-figure.fig-fill:not(:hover),
-.stat:nth-child(2):hover .stat-figure.fig-fill:not(:hover) {
-  color: transparent;
-  -webkit-text-stroke-color: var(--color-text);
+/* The middle figure of each row, and the words of the band, fill in magenta. */
+.stat:nth-child(2) .stat-figure.fig-fill,
+.home-band .stat-figure.fig-fill {
+  --fill: var(--color-accent-2);
 }
 
 .stat-figure.fig-fill:hover {
-  color: transparent;
-  background-size: 200% 100%;
-  -webkit-text-stroke-color: transparent;
-  animation: fig-slide 6s linear infinite;
-  filter: drop-shadow(0 0 14px color-mix(in srgb, var(--color-accent) 26%, transparent));
-}
-
-@keyframes fig-slide {
-  to {
-    background-position-x: -200%;
-  }
+  background-size: 100% 100%;
+  -webkit-text-stroke-color: var(--fill);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .stat-figure.fig-fill:hover {
-    animation: none;
+  .stat-figure.fig-fill {
+    transition: none;
   }
 }
 

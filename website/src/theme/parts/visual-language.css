@@ -248,3 +248,108 @@
     animation: none;
   }
 }
+
+/* A live toplist link: its trophy is drawn in the colour of the "now" dot (as an outline, so its shape stays readable
+   at this size) and beats with the same rhythm, so the live state sits in the icon itself instead of a separate dot. */
+.trophy-live {
+  color: var(--color-accent-2);
+  animation: trophy-beat 1.8s ease-out infinite;
+}
+
+@keyframes trophy-beat {
+  0%,
+  100% {
+    transform: scale(1);
+    filter: drop-shadow(0 0 1px var(--color-accent-2));
+  }
+  25% {
+    transform: scale(1.1);
+    filter: drop-shadow(0 0 3px var(--color-accent-2));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trophy-live {
+    animation: none;
+    filter: drop-shadow(0 0 1px var(--color-accent-2));
+  }
+}
+
+/* The colour of every separator on the site: the muted grey of the secondary text, strong enough to read clearly on the dark page, the
+   glass dialogs and the light theme alike (the border token nearly disappears on all three). */
+:root {
+  --line: color-mix(in srgb, var(--color-muted) 45%, transparent);
+}
+
+/* A plain separator line (a border): the grey above. */
+.line-accent {
+  border-color: var(--line);
+}
+
+/* The one big separator of a page, under its intro (and under an article's title): the same grey line, given a border width
+   (`border-b`, `border-t`). */
+.line-grad {
+  border-color: var(--line);
+}
+
+/* The quiet break inside a page (the one big separator is the full line under the intro): a single grey hairline that is strongest at
+   the left and fades to nothing about halfway across. It parts things without closing them off. Use it as its own element (a span
+   with this class). */
+.rule-soft {
+  display: block;
+  height: 1px;
+  background: linear-gradient(90deg, var(--line), transparent 55%);
+}
+
+/* Everything under the Home page's intro, a step larger: text, figures, cards, icons and the room between them all grow together, so nothing
+   changes its proportions. The intros keep their own size. On phones the content already fills the screen, so it stays as it is. */
+@media (min-width: 640px) {
+  .page-content {
+    zoom: 1.1;
+  }
+}
+
+/* A soft glow behind each page's intro: a large cyan blob and a large magenta blob of light, the same pair as the glow behind the photo in the
+   menu, softer and always on. Everything about them is random and keeps changing smoothly: where they are (each roams the whole area),
+   their width and height, their shape, their turn and their pace (moved in IntroGlow.tsx). They stay inside the intro's box and fade out towards its edges. Until the code takes over (and for people who prefer less motion) they rest side by side. */
+.intro-glow {
+  position: absolute;
+  inset: -3rem -1.5rem -2.5rem;
+  z-index: -1;
+  pointer-events: none;
+  /* The blobs never leave this box (they are clipped to it, so they can never widen or lengthen the page and bring up a scrollbar), and the
+     whole glow fades out gently from well inside the box towards every edge, so the box itself is never seen while the blobs drift through it. */
+  overflow: clip;
+  filter: blur(46px);
+  -webkit-mask-image: radial-gradient(closest-side, #000 25%, transparent 92%);
+  mask-image: radial-gradient(closest-side, #000 25%, transparent 92%);
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+}
+
+.intro-glow-a,
+.intro-glow-b {
+  position: absolute;
+  left: 0;
+  top: 0;
+  /* Round to begin with (the code sizes them from the area's height), so they never look stretched across the wide intro. */
+  width: 9rem;
+  height: 9rem;
+  border-radius: 46% 54% 58% 42% / 44% 56% 48% 52%;
+  will-change: transform, border-radius;
+}
+
+.intro-glow-a {
+  background: color-mix(in srgb, var(--color-accent) 30%, transparent);
+  transform: translate(10%, 30%);
+}
+
+.intro-glow-b {
+  background: color-mix(in srgb, var(--color-accent-2) 24%, transparent);
+  transform: translate(105%, 15%);
+}
+
+[data-theme="light"] .intro-glow {
+  opacity: 0.7;
+}
+

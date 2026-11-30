@@ -20,7 +20,7 @@ export function About() {
   ];
 
   return (
-    <Section id="about" title={ui.sections.about.title}>
+    <Section id="about" title={ui.sections.about.title} headline={ui.sections.about.headline} intro={ui.sections.about.intro}>
       <ol className="timeline">
         {about.paragraphs.map((paragraph, index) => (
           <li key={paragraph} className="chapter">
@@ -36,7 +36,8 @@ export function About() {
       </ol>
 
       <Reveal>
-        <dl className="mt-8 grid grid-cols-1 gap-x-8 border-t border-border sm:grid-cols-2">
+        <span aria-hidden="true" className="rule-soft mt-8" />
+        <dl className="mt-3 grid grid-cols-1 gap-x-8 sm:grid-cols-2">
           {rows.map((row) => (
             <div key={row.label} className="border-b border-border py-2.5">
               <dt className="label">

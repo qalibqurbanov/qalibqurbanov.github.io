@@ -1,3 +1,4 @@
+import avatarUrl from "@/assets/avatar.webp";
 import type { Content, Profile } from "@/types/content";
 
 import { crocusoftFacts, email, projectFacts, resumeUrl, socials } from "./shared";
@@ -20,7 +21,7 @@ const en: Content = {
     paragraphs: [
       "I'm a backend developer with **{years} years of experience**, working primarily within the ==.NET ecosystem==. Between my day-to-day work and freelance projects, I've been part of building **15+ projects**, from internal tools to client-facing platforms that businesses use in their everyday operations.",
       "Alongside backend development, I also spend time designing and optimizing ==databases==, setting up ==DevOps== pipelines for builds and deployments, and handling basic ==Linux== server administration. I also have some experience with the ==frontend==, and a little bit of experience on the ==mobile== side.",
-      "Outside of work, I enjoy going for rides on my **road bike**. Sometimes I join group rides, and other times I take longer solo routes, which are a great way to explore new places, clear my head, and enjoy the journey. I also spend some of my free time creating things with ==[GoldSrc](https://en.wikipedia.org/wiki/GoldSrc)==, the engine behind classics like ==[Half-Life 1](https://en.wikipedia.org/wiki/Half-Life_(video_game))== and ==[Counter-Strike 1.6](https://en.wikipedia.org/wiki/Counter-Strike_(video_game))==. I **design levels** and develop server plugins, mainly to introduce new features and improve existing gameplay, making the experience more enjoyable for players.",
+      "Outside of work, I enjoy going for rides on my **road bike**. Sometimes I join group rides, and other times I take longer solo routes, which are a great way to explore new places, clear my head, and enjoy the journey. I also spend some of my free time creating things with ==[GoldSrc](https://en.wikipedia.org/wiki/GoldSrc)==, the engine behind classics like ==[Half-Life 1](https://en.wikipedia.org/wiki/Half-Life_(video_game))== and ==[Counter-Strike 1.6](https://en.wikipedia.org/wiki/Counter-Strike_(video_game))==. I **[design levels](blog:level-design)** and develop server plugins, mainly to introduce new features and improve existing gameplay, making the experience more enjoyable for players.",
     ],
     highlights: [
       { label: "Focus areas", value: "Software Development" },
@@ -56,11 +57,6 @@ const en: Content = {
           url: "https://crocusoft.com",
           logo: "/logos/crocusoft.png",
           description: "The official website of **Crocusoft**, where visitors can learn about the company, explore its **services**, see the **projects** it has built for clients and stay up to date with **company news**.",
-          work: [
-            "All site content is **dynamic**, **multilingual** and managed from the **admin panel**, from services, projects and clients to blog posts, news, vacancies and the Academy. Uploaded images are converted to ==WebP== automatically, keeping pages light and fast to load. Files can also be uploaded and shared through a **public link**, making it easy to send them to clients and partners.",
-            "**SEO** is fully **dynamic** and managed from the admin panel, including page titles, meta descriptions, meta keywords, ==Open Graph== tags, ==H1== headings, a dynamic ==sitemap.xml== and an editable ==robots.txt==, plus **structured data** for blog posts and news and ==hreflang== links for each language, so search engines show the right version and can display rich results. New and updated pages are sent to Google through the ==Indexing API==, so they appear in search sooner.",
-            "Analytics and tracking scripts, including ==Google Tag Manager==, can be added dynamically from the admin panel, so form submissions can be tracked as **conversions**. Requests from the Work with us form are added automatically to a ==Brevo== contact list, so every new lead is ready for follow-up campaigns.",
-          ],
         },
         {
           label: "Kapital Bank Careers Portal",
@@ -217,42 +213,967 @@ const en: Content = {
   },
   blogPosts: [
     {
-      slug: "first-full-stack-app",
-      title: "Building my first full-stack app",
-      excerpt:
-        "A short write-up about a project I built, what I learned, and what I'd do differently next time.",
-      date: "2026-01-01",
-      url: "#",
-      codeSnippet: {
-        filename: "server.ts",
-        code: `export async function getUser(id: string) {
-    // Cache first — the DB round trip was the slowest part of this route.
-    const cached = await cache.get(\`user:\${id}\`);
-    if (cached) return cached;
-
-    const user = await db.users.findUnique({ where: { id } });
-    if (!user) throw new NotFoundError("User not found");
-
-    await cache.set(\`user:\${id}\`, user, { ttl: 60 });
-    return user;
-  }`,
+      "slug": "building-this-website",
+      "title": "Why I Built This Website",
+      "excerpt": "A quick hello, the story behind this site, and what you can expect to find here.",
+      "tags": ["Programming"],
+      "cover": {
+        "src": avatarUrl,
+        "alt": "Photo of Galib Gurbanov"
       },
+      "body": [
+        {
+          "type": "p",
+          "text": "Hi, and welcome! This website is my own little home on the internet, where I show what I work on, share a bit about myself, and write about whatever is on my mind. Here is a quick hello, the story behind it, and what you can expect to find here."
+        },
+        {
+          "type": "h",
+          "text": "Why I made it"
+        },
+        {
+          "type": "p",
+          "text": "For years, a CV and a handful of profile links were all I had online. They told people what I'd done, but not much about who I am or how I like to work. I wanted **one place of my own** where everything lives together, so anyone can get to know me in a few minutes."
+        },
+        {
+          "type": "p",
+          "text": "It was also a chance to play. Most of my days are spent on the **backend**, so building this gave me a reason to step over to the other side and care about every little detail on the screen."
+        },
+        {
+          "type": "h",
+          "text": "What you'll find here"
+        },
+        {
+          "type": "p",
+          "text": "On the main pages you can read **about me**, look through my **experience** and **projects**, and see the **skills** I use every day. The blog is the more personal part. Some posts will be about code, others about hobbies like **making maps**, and some about anything else I feel like sharing."
+        },
+        {
+          "type": "h",
+          "text": "How it's built"
+        },
+        {
+          "type": "p",
+          "text": "The site is made with **React**, **TypeScript** and **Vite**, styled with **Tailwind CSS**, and hosted on **GitHub Pages**. It speaks **English, Azerbaijani and Russian**, has a light and a dark mode, and the contact form sends your message straight to my inbox through a small **Cloudflare Worker**."
+        },
+        {
+          "type": "p",
+          "text": "I also had a lot of fun with the little things, like the opening animation, the custom right-click menu and the live GitHub numbers on the project cards. None of them are essential, but they made building it a joy."
+        },
+        {
+          "type": "h",
+          "text": "What's next"
+        },
+        {
+          "type": "p",
+          "text": "A website is never really finished, and honestly that's the best part. I'll keep polishing it, adding new projects and writing here now and then. If you'd like to say hello, my inbox is always open. Thanks for stopping by!"
+        }
+      ]
     },
     {
-      slug: "web-to-mobile",
-      title: "Notes on going from web to mobile development",
-      excerpt:
-        "Thoughts on picking up mobile development after working mostly on the web.",
-      date: "2026-01-01",
-      url: "#",
-    },
-    {
-      slug: "api-structure",
-      title: "Why I structure my backend APIs this way",
-      excerpt: "A look at the API architecture patterns I default to and why.",
-      date: "2026-01-01",
-      url: "#",
-    },
+      "slug": "level-design",
+      "title": "Making Maps for Counter-Strike",
+      "excerpt": "A look back at my level design background, with some of the maps I've made over the years.",
+      "tags": ["Hobby"],
+      "cover": {
+        "src": "/blog/level-design/surf_nightway/00_surf_nightway_full.webp",
+        "alt": "Overview of the map surf_nightway floating in a pink nebula sky"
+      },
+      "body": [
+        {
+          "type": "p",
+          "text": "Hey! One of the things I've enjoyed doing in my free time is making maps for Counter-Strike. I got into it around **2013–2014**, under the nickname **RoyZ**, and spent quite a few years creating maps for the **GoldSrc engine**."
+        },
+        {
+          "type": "p",
+          "text": "I make maps that are playable in most games using GoldSrc, but my main focus has always been **Counter-Strike 1.6**. I started with **speedrun maps**, where the goal is to reach the finish as quickly as possible using the game's movement mechanics. Later, I got into **surf mapping**, where players slide along angled ramps and use their momentum to make their way to the finish."
+        },
+        {
+          "type": "p",
+          "text": "Over the years, I also had the chance to work on a few maps with creators from Brazil, Russia and other countries. Some of them are still played on popular surf servers, including **Surf Gateway**, where players from all over the world come together."
+        },
+        {
+          "type": "p",
+          "text": "I started out with **Valve Hammer Editor** and later switched to **J.A.C.K.**. Almost every map has my signature, **Map By RoyZ**, usually alongside the Azerbaijani flag (and sometimes the Turkish one)."
+        },
+        {
+          "type": "p",
+          "text": "I don't make maps as often these days. They take quite a bit of time, and with regular work and other things keeping me busy, I don't always get the chance. Still, it's something I enjoy coming back to whenever I can."
+        },
+        {
+          "type": "p",
+          "text": "Below, you'll find some of my surf maps, their videos, screenshots, and a few links related to each map."
+        },
+        {
+          "type": "accordion",
+          "title": "surf_nightway",
+          "image": "/blog/level-design/surf_nightway/00_surf_nightway_full.webp",
+          "meta": [
+            "1 video",
+            "26 screenshots"
+          ],
+          "links": [
+            {
+              "label": "Live player toplist for this map",
+              "href": "https://speedrun.eu/maps/surf_nightway/records",
+              "kind": "toplist"
+            },
+            {
+              "label": "More details about this map",
+              "href": "https://counter-strike-boost.com/map/surf_nightway",
+              "kind": "info"
+            }
+          ],
+          "blocks": [
+            {
+              "type": "video",
+              "title": "surf_nightway: video on YouTube",
+              "youtube": "J-yuu-iOrFc"
+            },
+            {
+              "type": "gallery",
+              "images": [
+                {
+                  "src": "/blog/level-design/surf_nightway/00_surf_nightway_full.webp",
+                  "alt": "surf_nightway: overview"
+                },
+                {
+                  "src": "/blog/level-design/surf_nightway/00_surf_nightway_hammer.webp",
+                  "alt": "surf_nightway: in the editor"
+                },
+                {
+                  "src": "/blog/level-design/surf_nightway/01_surf_nightway.webp",
+                  "alt": "surf_nightway: screenshot 1"
+                },
+                {
+                  "src": "/blog/level-design/surf_nightway/02_surf_nightway.webp",
+                  "alt": "surf_nightway: screenshot 2"
+                },
+                {
+                  "src": "/blog/level-design/surf_nightway/03_surf_nightway.webp",
+                  "alt": "surf_nightway: screenshot 3"
+                },
+                {
+                  "src": "/blog/level-design/surf_nightway/04_surf_nightway.webp",
+                  "alt": "surf_nightway: screenshot 4"
+                },
+                {
+                  "src": "/blog/level-design/surf_nightway/05_surf_nightway.webp",
+                  "alt": "surf_nightway: screenshot 5"
+                },
+                {
+                  "src": "/blog/level-design/surf_nightway/06_surf_nightway.webp",
+                  "alt": "surf_nightway: screenshot 6"
+                },
+                {
+                  "src": "/blog/level-design/surf_nightway/07_surf_nightway.webp",
+                  "alt": "surf_nightway: screenshot 7"
+                },
+                {
+                  "src": "/blog/level-design/surf_nightway/08_surf_nightway.webp",
+                  "alt": "surf_nightway: screenshot 8"
+                },
+                {
+                  "src": "/blog/level-design/surf_nightway/09_surf_nightway.webp",
+                  "alt": "surf_nightway: screenshot 9"
+                },
+                {
+                  "src": "/blog/level-design/surf_nightway/10_surf_nightway.webp",
+                  "alt": "surf_nightway: screenshot 10"
+                },
+                {
+                  "src": "/blog/level-design/surf_nightway/11_surf_nightway.webp",
+                  "alt": "surf_nightway: screenshot 11"
+                },
+                {
+                  "src": "/blog/level-design/surf_nightway/12_surf_nightway.webp",
+                  "alt": "surf_nightway: screenshot 12"
+                },
+                {
+                  "src": "/blog/level-design/surf_nightway/13_surf_nightway.webp",
+                  "alt": "surf_nightway: screenshot 13"
+                },
+                {
+                  "src": "/blog/level-design/surf_nightway/14_surf_nightway.webp",
+                  "alt": "surf_nightway: screenshot 14"
+                },
+                {
+                  "src": "/blog/level-design/surf_nightway/15_surf_nightway.webp",
+                  "alt": "surf_nightway: screenshot 15"
+                },
+                {
+                  "src": "/blog/level-design/surf_nightway/16_surf_nightway.webp",
+                  "alt": "surf_nightway: screenshot 16"
+                },
+                {
+                  "src": "/blog/level-design/surf_nightway/17_surf_nightway.webp",
+                  "alt": "surf_nightway: screenshot 17"
+                },
+                {
+                  "src": "/blog/level-design/surf_nightway/18_surf_nightway.webp",
+                  "alt": "surf_nightway: screenshot 18"
+                },
+                {
+                  "src": "/blog/level-design/surf_nightway/19_surf_nightway.webp",
+                  "alt": "surf_nightway: screenshot 19"
+                },
+                {
+                  "src": "/blog/level-design/surf_nightway/20_surf_nightway.webp",
+                  "alt": "surf_nightway: screenshot 20"
+                },
+                {
+                  "src": "/blog/level-design/surf_nightway/21_surf_nightway.webp",
+                  "alt": "surf_nightway: screenshot 21"
+                },
+                {
+                  "src": "/blog/level-design/surf_nightway/22_surf_nightway.webp",
+                  "alt": "surf_nightway: screenshot 22"
+                },
+                {
+                  "src": "/blog/level-design/surf_nightway/23_surf_nightway.webp",
+                  "alt": "surf_nightway: screenshot 23"
+                },
+                {
+                  "src": "/blog/level-design/surf_nightway/24_surf_nightway.webp",
+                  "alt": "surf_nightway: screenshot 24"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "accordion",
+          "title": "surf_fallway",
+          "image": "/blog/level-design/surf_fallway/00_surf_fallway_full.webp",
+          "meta": [
+            "1 video",
+            "42 screenshots"
+          ],
+          "links": [
+            {
+              "label": "Live player toplist for this map",
+              "href": "https://speedrun.eu/maps/surf_fallway/records",
+              "kind": "toplist"
+            },
+            {
+              "label": "More details about this map",
+              "href": "https://counter-strike-boost.com/map/surf_fallway",
+              "kind": "info"
+            }
+          ],
+          "blocks": [
+            {
+              "type": "video",
+              "title": "surf_fallway: video on YouTube",
+              "youtube": "6t0mjKb2DlE"
+            },
+            {
+              "type": "gallery",
+              "images": [
+                {
+                  "src": "/blog/level-design/surf_fallway/00_surf_fallway_full.webp",
+                  "alt": "surf_fallway: overview"
+                },
+                {
+                  "src": "/blog/level-design/surf_fallway/00_surf_fallway_hammer.webp",
+                  "alt": "surf_fallway: in the editor"
+                },
+                {
+                  "src": "/blog/level-design/surf_fallway/01_surf_fallway.webp",
+                  "alt": "surf_fallway: screenshot 1"
+                },
+                {
+                  "src": "/blog/level-design/surf_fallway/02_surf_fallway.webp",
+                  "alt": "surf_fallway: screenshot 2"
+                },
+                {
+                  "src": "/blog/level-design/surf_fallway/03_surf_fallway.webp",
+                  "alt": "surf_fallway: screenshot 3"
+                },
+                {
+                  "src": "/blog/level-design/surf_fallway/04_surf_fallway.webp",
+                  "alt": "surf_fallway: screenshot 4"
+                },
+                {
+                  "src": "/blog/level-design/surf_fallway/05_surf_fallway.webp",
+                  "alt": "surf_fallway: screenshot 5"
+                },
+                {
+                  "src": "/blog/level-design/surf_fallway/06_surf_fallway.webp",
+                  "alt": "surf_fallway: screenshot 6"
+                },
+                {
+                  "src": "/blog/level-design/surf_fallway/07_surf_fallway.webp",
+                  "alt": "surf_fallway: screenshot 7"
+                },
+                {
+                  "src": "/blog/level-design/surf_fallway/08_surf_fallway.webp",
+                  "alt": "surf_fallway: screenshot 8"
+                },
+                {
+                  "src": "/blog/level-design/surf_fallway/09_surf_fallway.webp",
+                  "alt": "surf_fallway: screenshot 9"
+                },
+                {
+                  "src": "/blog/level-design/surf_fallway/10_surf_fallway.webp",
+                  "alt": "surf_fallway: screenshot 10"
+                },
+                {
+                  "src": "/blog/level-design/surf_fallway/11_surf_fallway.webp",
+                  "alt": "surf_fallway: screenshot 11"
+                },
+                {
+                  "src": "/blog/level-design/surf_fallway/12_surf_fallway.webp",
+                  "alt": "surf_fallway: screenshot 12"
+                },
+                {
+                  "src": "/blog/level-design/surf_fallway/13_surf_fallway.webp",
+                  "alt": "surf_fallway: screenshot 13"
+                },
+                {
+                  "src": "/blog/level-design/surf_fallway/14_surf_fallway.webp",
+                  "alt": "surf_fallway: screenshot 14"
+                },
+                {
+                  "src": "/blog/level-design/surf_fallway/15_surf_fallway.webp",
+                  "alt": "surf_fallway: screenshot 15"
+                },
+                {
+                  "src": "/blog/level-design/surf_fallway/16_surf_fallway.webp",
+                  "alt": "surf_fallway: screenshot 16"
+                },
+                {
+                  "src": "/blog/level-design/surf_fallway/17_surf_fallway.webp",
+                  "alt": "surf_fallway: screenshot 17"
+                },
+                {
+                  "src": "/blog/level-design/surf_fallway/18_surf_fallway.webp",
+                  "alt": "surf_fallway: screenshot 18"
+                },
+                {
+                  "src": "/blog/level-design/surf_fallway/19_surf_fallway.webp",
+                  "alt": "surf_fallway: screenshot 19"
+                },
+                {
+                  "src": "/blog/level-design/surf_fallway/20_surf_fallway.webp",
+                  "alt": "surf_fallway: screenshot 20"
+                },
+                {
+                  "src": "/blog/level-design/surf_fallway/21_surf_fallway.webp",
+                  "alt": "surf_fallway: screenshot 21"
+                },
+                {
+                  "src": "/blog/level-design/surf_fallway/22_surf_fallway.webp",
+                  "alt": "surf_fallway: screenshot 22"
+                },
+                {
+                  "src": "/blog/level-design/surf_fallway/23_surf_fallway.webp",
+                  "alt": "surf_fallway: screenshot 23"
+                },
+                {
+                  "src": "/blog/level-design/surf_fallway/24_surf_fallway.webp",
+                  "alt": "surf_fallway: screenshot 24"
+                },
+                {
+                  "src": "/blog/level-design/surf_fallway/25_surf_fallway.webp",
+                  "alt": "surf_fallway: screenshot 25"
+                },
+                {
+                  "src": "/blog/level-design/surf_fallway/26_surf_fallway.webp",
+                  "alt": "surf_fallway: screenshot 26"
+                },
+                {
+                  "src": "/blog/level-design/surf_fallway/27_surf_fallway.webp",
+                  "alt": "surf_fallway: screenshot 27"
+                },
+                {
+                  "src": "/blog/level-design/surf_fallway/28_surf_fallway.webp",
+                  "alt": "surf_fallway: screenshot 28"
+                },
+                {
+                  "src": "/blog/level-design/surf_fallway/29_surf_fallway.webp",
+                  "alt": "surf_fallway: screenshot 29"
+                },
+                {
+                  "src": "/blog/level-design/surf_fallway/30_surf_fallway.webp",
+                  "alt": "surf_fallway: screenshot 30"
+                },
+                {
+                  "src": "/blog/level-design/surf_fallway/31_surf_fallway.webp",
+                  "alt": "surf_fallway: screenshot 31"
+                },
+                {
+                  "src": "/blog/level-design/surf_fallway/32_surf_fallway.webp",
+                  "alt": "surf_fallway: screenshot 32"
+                },
+                {
+                  "src": "/blog/level-design/surf_fallway/33_surf_fallway.webp",
+                  "alt": "surf_fallway: screenshot 33"
+                },
+                {
+                  "src": "/blog/level-design/surf_fallway/34_surf_fallway.webp",
+                  "alt": "surf_fallway: screenshot 34"
+                },
+                {
+                  "src": "/blog/level-design/surf_fallway/35_surf_fallway.webp",
+                  "alt": "surf_fallway: screenshot 35"
+                },
+                {
+                  "src": "/blog/level-design/surf_fallway/36_surf_fallway.webp",
+                  "alt": "surf_fallway: screenshot 36"
+                },
+                {
+                  "src": "/blog/level-design/surf_fallway/37_surf_fallway.webp",
+                  "alt": "surf_fallway: screenshot 37"
+                },
+                {
+                  "src": "/blog/level-design/surf_fallway/38_surf_fallway.webp",
+                  "alt": "surf_fallway: screenshot 38"
+                },
+                {
+                  "src": "/blog/level-design/surf_fallway/39_surf_fallway.webp",
+                  "alt": "surf_fallway: screenshot 39"
+                },
+                {
+                  "src": "/blog/level-design/surf_fallway/40_surf_fallway.webp",
+                  "alt": "surf_fallway: screenshot 40"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "accordion",
+          "title": "surf_0way",
+          "image": "/blog/level-design/surf_0way/00_surf_0way_full.webp",
+          "meta": [
+            "1 video",
+            "18 screenshots"
+          ],
+          "links": [
+            {
+              "label": "Live player toplist for this map",
+              "href": "https://speedrun.eu/maps/surf_0way/records",
+              "kind": "toplist"
+            },
+            {
+              "label": "More details about this map",
+              "href": "https://counter-strike-boost.com/map/surf_0way",
+              "kind": "info"
+            }
+          ],
+          "blocks": [
+            {
+              "type": "video",
+              "title": "surf_0way: video on YouTube",
+              "youtube": "v695L2z8dl4",
+              "start": 73,
+              "end": 90
+            },
+            {
+              "type": "gallery",
+              "images": [
+                {
+                  "src": "/blog/level-design/surf_0way/00_surf_0way_full.webp",
+                  "alt": "surf_0way: overview"
+                },
+                {
+                  "src": "/blog/level-design/surf_0way/00_surf_0way_hammer.webp",
+                  "alt": "surf_0way: in the editor"
+                },
+                {
+                  "src": "/blog/level-design/surf_0way/01_surf_0way.webp",
+                  "alt": "surf_0way: screenshot 1"
+                },
+                {
+                  "src": "/blog/level-design/surf_0way/02_surf_0way.webp",
+                  "alt": "surf_0way: screenshot 2"
+                },
+                {
+                  "src": "/blog/level-design/surf_0way/03_surf_0way.webp",
+                  "alt": "surf_0way: screenshot 3"
+                },
+                {
+                  "src": "/blog/level-design/surf_0way/04_surf_0way.webp",
+                  "alt": "surf_0way: screenshot 4"
+                },
+                {
+                  "src": "/blog/level-design/surf_0way/05_surf_0way.webp",
+                  "alt": "surf_0way: screenshot 5"
+                },
+                {
+                  "src": "/blog/level-design/surf_0way/06_surf_0way.webp",
+                  "alt": "surf_0way: screenshot 6"
+                },
+                {
+                  "src": "/blog/level-design/surf_0way/07_surf_0way.webp",
+                  "alt": "surf_0way: screenshot 7"
+                },
+                {
+                  "src": "/blog/level-design/surf_0way/08_surf_0way.webp",
+                  "alt": "surf_0way: screenshot 8"
+                },
+                {
+                  "src": "/blog/level-design/surf_0way/09_surf_0way.webp",
+                  "alt": "surf_0way: screenshot 9"
+                },
+                {
+                  "src": "/blog/level-design/surf_0way/10_surf_0way.webp",
+                  "alt": "surf_0way: screenshot 10"
+                },
+                {
+                  "src": "/blog/level-design/surf_0way/11_surf_0way.webp",
+                  "alt": "surf_0way: screenshot 11"
+                },
+                {
+                  "src": "/blog/level-design/surf_0way/12_surf_0way.webp",
+                  "alt": "surf_0way: screenshot 12"
+                },
+                {
+                  "src": "/blog/level-design/surf_0way/13_surf_0way.webp",
+                  "alt": "surf_0way: screenshot 13"
+                },
+                {
+                  "src": "/blog/level-design/surf_0way/14_surf_0way.webp",
+                  "alt": "surf_0way: screenshot 14"
+                },
+                {
+                  "src": "/blog/level-design/surf_0way/15_surf_0way.webp",
+                  "alt": "surf_0way: screenshot 15"
+                },
+                {
+                  "src": "/blog/level-design/surf_0way/16_surf_0way.webp",
+                  "alt": "surf_0way: screenshot 16"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "accordion",
+          "title": "surf_mixedway",
+          "image": "/blog/level-design/surf_mixedway/00_surf_mixedway_full.webp",
+          "meta": [
+            "1 video",
+            "36 screenshots"
+          ],
+          "links": [
+            {
+              "label": "Live player toplist for this map",
+              "href": "https://speedrun.eu/maps/surf_mixedway/records",
+              "kind": "toplist"
+            },
+            {
+              "label": "More details about this map",
+              "href": "https://counter-strike-boost.com/map/surf_mixedway",
+              "kind": "info"
+            }
+          ],
+          "blocks": [
+            {
+              "type": "video",
+              "title": "surf_mixedway: video on YouTube",
+              "youtube": "Vxrbew-QgVU",
+              "start": 0,
+              "end": 42
+            },
+            {
+              "type": "gallery",
+              "images": [
+                {
+                  "src": "/blog/level-design/surf_mixedway/00_surf_mixedway_full.webp",
+                  "alt": "surf_mixedway: overview"
+                },
+                {
+                  "src": "/blog/level-design/surf_mixedway/00_surf_mixedway_hammer.webp",
+                  "alt": "surf_mixedway: in the editor"
+                },
+                {
+                  "src": "/blog/level-design/surf_mixedway/01_surf_mixedway.webp",
+                  "alt": "surf_mixedway: screenshot 1"
+                },
+                {
+                  "src": "/blog/level-design/surf_mixedway/02_surf_mixedway.webp",
+                  "alt": "surf_mixedway: screenshot 2"
+                },
+                {
+                  "src": "/blog/level-design/surf_mixedway/03_surf_mixedway.webp",
+                  "alt": "surf_mixedway: screenshot 3"
+                },
+                {
+                  "src": "/blog/level-design/surf_mixedway/04_surf_mixedway.webp",
+                  "alt": "surf_mixedway: screenshot 4"
+                },
+                {
+                  "src": "/blog/level-design/surf_mixedway/05_surf_mixedway.webp",
+                  "alt": "surf_mixedway: screenshot 5"
+                },
+                {
+                  "src": "/blog/level-design/surf_mixedway/06_surf_mixedway.webp",
+                  "alt": "surf_mixedway: screenshot 6"
+                },
+                {
+                  "src": "/blog/level-design/surf_mixedway/07_surf_mixedway.webp",
+                  "alt": "surf_mixedway: screenshot 7"
+                },
+                {
+                  "src": "/blog/level-design/surf_mixedway/08_surf_mixedway.webp",
+                  "alt": "surf_mixedway: screenshot 8"
+                },
+                {
+                  "src": "/blog/level-design/surf_mixedway/09_surf_mixedway.webp",
+                  "alt": "surf_mixedway: screenshot 9"
+                },
+                {
+                  "src": "/blog/level-design/surf_mixedway/10_surf_mixedway.webp",
+                  "alt": "surf_mixedway: screenshot 10"
+                },
+                {
+                  "src": "/blog/level-design/surf_mixedway/11_surf_mixedway.webp",
+                  "alt": "surf_mixedway: screenshot 11"
+                },
+                {
+                  "src": "/blog/level-design/surf_mixedway/12_surf_mixedway.webp",
+                  "alt": "surf_mixedway: screenshot 12"
+                },
+                {
+                  "src": "/blog/level-design/surf_mixedway/13_surf_mixedway.webp",
+                  "alt": "surf_mixedway: screenshot 13"
+                },
+                {
+                  "src": "/blog/level-design/surf_mixedway/14_surf_mixedway.webp",
+                  "alt": "surf_mixedway: screenshot 14"
+                },
+                {
+                  "src": "/blog/level-design/surf_mixedway/15_surf_mixedway.webp",
+                  "alt": "surf_mixedway: screenshot 15"
+                },
+                {
+                  "src": "/blog/level-design/surf_mixedway/16_surf_mixedway.webp",
+                  "alt": "surf_mixedway: screenshot 16"
+                },
+                {
+                  "src": "/blog/level-design/surf_mixedway/17_surf_mixedway.webp",
+                  "alt": "surf_mixedway: screenshot 17"
+                },
+                {
+                  "src": "/blog/level-design/surf_mixedway/18_surf_mixedway.webp",
+                  "alt": "surf_mixedway: screenshot 18"
+                },
+                {
+                  "src": "/blog/level-design/surf_mixedway/19_surf_mixedway.webp",
+                  "alt": "surf_mixedway: screenshot 19"
+                },
+                {
+                  "src": "/blog/level-design/surf_mixedway/20_surf_mixedway.webp",
+                  "alt": "surf_mixedway: screenshot 20"
+                },
+                {
+                  "src": "/blog/level-design/surf_mixedway/21_surf_mixedway.webp",
+                  "alt": "surf_mixedway: screenshot 21"
+                },
+                {
+                  "src": "/blog/level-design/surf_mixedway/22_surf_mixedway.webp",
+                  "alt": "surf_mixedway: screenshot 22"
+                },
+                {
+                  "src": "/blog/level-design/surf_mixedway/23_surf_mixedway.webp",
+                  "alt": "surf_mixedway: screenshot 23"
+                },
+                {
+                  "src": "/blog/level-design/surf_mixedway/24_surf_mixedway.webp",
+                  "alt": "surf_mixedway: screenshot 24"
+                },
+                {
+                  "src": "/blog/level-design/surf_mixedway/25_surf_mixedway.webp",
+                  "alt": "surf_mixedway: screenshot 25"
+                },
+                {
+                  "src": "/blog/level-design/surf_mixedway/26_surf_mixedway.webp",
+                  "alt": "surf_mixedway: screenshot 26"
+                },
+                {
+                  "src": "/blog/level-design/surf_mixedway/27_surf_mixedway.webp",
+                  "alt": "surf_mixedway: screenshot 27"
+                },
+                {
+                  "src": "/blog/level-design/surf_mixedway/28_surf_mixedway.webp",
+                  "alt": "surf_mixedway: screenshot 28"
+                },
+                {
+                  "src": "/blog/level-design/surf_mixedway/29_surf_mixedway.webp",
+                  "alt": "surf_mixedway: screenshot 29"
+                },
+                {
+                  "src": "/blog/level-design/surf_mixedway/30_surf_mixedway.webp",
+                  "alt": "surf_mixedway: screenshot 30"
+                },
+                {
+                  "src": "/blog/level-design/surf_mixedway/31_surf_mixedway.webp",
+                  "alt": "surf_mixedway: screenshot 31"
+                },
+                {
+                  "src": "/blog/level-design/surf_mixedway/32_surf_mixedway.webp",
+                  "alt": "surf_mixedway: screenshot 32"
+                },
+                {
+                  "src": "/blog/level-design/surf_mixedway/34_surf_mixedway.webp",
+                  "alt": "surf_mixedway: screenshot 33"
+                },
+                {
+                  "src": "/blog/level-design/surf_mixedway/35_surf_mixedway.webp",
+                  "alt": "surf_mixedway: screenshot 34"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "accordion",
+          "title": "surf_lastway",
+          "image": "/blog/level-design/surf_lastway/00_surf_lastway_full.webp",
+          "meta": [
+            "1 video",
+            "15 screenshots"
+          ],
+          "links": [
+            {
+              "label": "Live player toplist for this map",
+              "href": "https://speedrun.eu/maps/surf_lastway/records",
+              "kind": "toplist"
+            },
+            {
+              "label": "More details about this map",
+              "href": "https://counter-strike-boost.com/map/surf_lastway",
+              "kind": "info"
+            }
+          ],
+          "blocks": [
+            {
+              "type": "video",
+              "title": "surf_lastway: video on YouTube",
+              "youtube": "pLM_VSHTKt0",
+              "start": 90,
+              "end": 105
+            },
+            {
+              "type": "gallery",
+              "images": [
+                {
+                  "src": "/blog/level-design/surf_lastway/00_surf_lastway_full.webp",
+                  "alt": "surf_lastway: overview"
+                },
+                {
+                  "src": "/blog/level-design/surf_lastway/00_surf_lastway_hammer.webp",
+                  "alt": "surf_lastway: in the editor"
+                },
+                {
+                  "src": "/blog/level-design/surf_lastway/01_surf_lastway.webp",
+                  "alt": "surf_lastway: screenshot 1"
+                },
+                {
+                  "src": "/blog/level-design/surf_lastway/02_surf_lastway.webp",
+                  "alt": "surf_lastway: screenshot 2"
+                },
+                {
+                  "src": "/blog/level-design/surf_lastway/03_surf_lastway.webp",
+                  "alt": "surf_lastway: screenshot 3"
+                },
+                {
+                  "src": "/blog/level-design/surf_lastway/04_surf_lastway.webp",
+                  "alt": "surf_lastway: screenshot 4"
+                },
+                {
+                  "src": "/blog/level-design/surf_lastway/05_surf_lastway.webp",
+                  "alt": "surf_lastway: screenshot 5"
+                },
+                {
+                  "src": "/blog/level-design/surf_lastway/06_surf_lastway.webp",
+                  "alt": "surf_lastway: screenshot 6"
+                },
+                {
+                  "src": "/blog/level-design/surf_lastway/07_surf_lastway.webp",
+                  "alt": "surf_lastway: screenshot 7"
+                },
+                {
+                  "src": "/blog/level-design/surf_lastway/08_surf_lastway.webp",
+                  "alt": "surf_lastway: screenshot 8"
+                },
+                {
+                  "src": "/blog/level-design/surf_lastway/09_surf_lastway.webp",
+                  "alt": "surf_lastway: screenshot 9"
+                },
+                {
+                  "src": "/blog/level-design/surf_lastway/10_surf_lastway.webp",
+                  "alt": "surf_lastway: screenshot 10"
+                },
+                {
+                  "src": "/blog/level-design/surf_lastway/11_surf_lastway.webp",
+                  "alt": "surf_lastway: screenshot 11"
+                },
+                {
+                  "src": "/blog/level-design/surf_lastway/12_surf_lastway.webp",
+                  "alt": "surf_lastway: screenshot 12"
+                },
+                {
+                  "src": "/blog/level-design/surf_lastway/13_surf_lastway.webp",
+                  "alt": "surf_lastway: screenshot 13"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "accordion",
+          "title": "surf_simulatedway",
+          "image": "/blog/level-design/surf_simulatedway/00_surf_simulatedway_full.webp",
+          "meta": [
+            "1 video",
+            "29 screenshots"
+          ],
+          "links": [
+            {
+              "label": "Live player toplist for this map",
+              "href": "https://speedrun.eu/maps/surf_simulatedway/records",
+              "kind": "toplist"
+            },
+            {
+              "label": "More details about this map",
+              "href": "https://counter-strike-boost.com/map/surf_simulatedway",
+              "kind": "info"
+            }
+          ],
+          "blocks": [
+            {
+              "type": "video",
+              "title": "surf_simulatedway: video on YouTube",
+              "youtube": "iFh29TnLsgs",
+              "start": 46,
+              "end": 78
+            },
+            {
+              "type": "gallery",
+              "images": [
+                {
+                  "src": "/blog/level-design/surf_simulatedway/00_surf_simulatedway_full.webp",
+                  "alt": "surf_simulatedway: overview"
+                },
+                {
+                  "src": "/blog/level-design/surf_simulatedway/00_surf_simulatedway_hammer.webp",
+                  "alt": "surf_simulatedway: in the editor"
+                },
+                {
+                  "src": "/blog/level-design/surf_simulatedway/01_surf_simulatedway.webp",
+                  "alt": "surf_simulatedway: screenshot 1"
+                },
+                {
+                  "src": "/blog/level-design/surf_simulatedway/02_surf_simulatedway.webp",
+                  "alt": "surf_simulatedway: screenshot 2"
+                },
+                {
+                  "src": "/blog/level-design/surf_simulatedway/03_surf_simulatedway.webp",
+                  "alt": "surf_simulatedway: screenshot 3"
+                },
+                {
+                  "src": "/blog/level-design/surf_simulatedway/04_surf_simulatedway.webp",
+                  "alt": "surf_simulatedway: screenshot 4"
+                },
+                {
+                  "src": "/blog/level-design/surf_simulatedway/05_surf_simulatedway.webp",
+                  "alt": "surf_simulatedway: screenshot 5"
+                },
+                {
+                  "src": "/blog/level-design/surf_simulatedway/06_surf_simulatedway.webp",
+                  "alt": "surf_simulatedway: screenshot 6"
+                },
+                {
+                  "src": "/blog/level-design/surf_simulatedway/07_surf_simulatedway.webp",
+                  "alt": "surf_simulatedway: screenshot 7"
+                },
+                {
+                  "src": "/blog/level-design/surf_simulatedway/08_surf_simulatedway.webp",
+                  "alt": "surf_simulatedway: screenshot 8"
+                },
+                {
+                  "src": "/blog/level-design/surf_simulatedway/09_surf_simulatedway.webp",
+                  "alt": "surf_simulatedway: screenshot 9"
+                },
+                {
+                  "src": "/blog/level-design/surf_simulatedway/10_surf_simulatedway.webp",
+                  "alt": "surf_simulatedway: screenshot 10"
+                },
+                {
+                  "src": "/blog/level-design/surf_simulatedway/11_surf_simulatedway.webp",
+                  "alt": "surf_simulatedway: screenshot 11"
+                },
+                {
+                  "src": "/blog/level-design/surf_simulatedway/12_surf_simulatedway.webp",
+                  "alt": "surf_simulatedway: screenshot 12"
+                },
+                {
+                  "src": "/blog/level-design/surf_simulatedway/13_surf_simulatedway.webp",
+                  "alt": "surf_simulatedway: screenshot 13"
+                },
+                {
+                  "src": "/blog/level-design/surf_simulatedway/14_surf_simulatedway.webp",
+                  "alt": "surf_simulatedway: screenshot 14"
+                },
+                {
+                  "src": "/blog/level-design/surf_simulatedway/15_surf_simulatedway.webp",
+                  "alt": "surf_simulatedway: screenshot 15"
+                },
+                {
+                  "src": "/blog/level-design/surf_simulatedway/16_surf_simulatedway.webp",
+                  "alt": "surf_simulatedway: screenshot 16"
+                },
+                {
+                  "src": "/blog/level-design/surf_simulatedway/17_surf_simulatedway.webp",
+                  "alt": "surf_simulatedway: screenshot 17"
+                },
+                {
+                  "src": "/blog/level-design/surf_simulatedway/18_surf_simulatedway.webp",
+                  "alt": "surf_simulatedway: screenshot 18"
+                },
+                {
+                  "src": "/blog/level-design/surf_simulatedway/19_surf_simulatedway.webp",
+                  "alt": "surf_simulatedway: screenshot 19"
+                },
+                {
+                  "src": "/blog/level-design/surf_simulatedway/20_surf_simulatedway.webp",
+                  "alt": "surf_simulatedway: screenshot 20"
+                },
+                {
+                  "src": "/blog/level-design/surf_simulatedway/21_surf_simulatedway.webp",
+                  "alt": "surf_simulatedway: screenshot 21"
+                },
+                {
+                  "src": "/blog/level-design/surf_simulatedway/22_surf_simulatedway.webp",
+                  "alt": "surf_simulatedway: screenshot 22"
+                },
+                {
+                  "src": "/blog/level-design/surf_simulatedway/23_surf_simulatedway.webp",
+                  "alt": "surf_simulatedway: screenshot 23"
+                },
+                {
+                  "src": "/blog/level-design/surf_simulatedway/24_surf_simulatedway.webp",
+                  "alt": "surf_simulatedway: screenshot 24"
+                },
+                {
+                  "src": "/blog/level-design/surf_simulatedway/25_surf_simulatedway.webp",
+                  "alt": "surf_simulatedway: screenshot 25"
+                },
+                {
+                  "src": "/blog/level-design/surf_simulatedway/26_surf_simulatedway.webp",
+                  "alt": "surf_simulatedway: screenshot 26"
+                },
+                {
+                  "src": "/blog/level-design/surf_simulatedway/27_surf_simulatedway.webp",
+                  "alt": "surf_simulatedway: screenshot 27"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
   ],
   navigation: [
     { label: "Home", href: "#home" },
@@ -260,7 +1181,7 @@ const en: Content = {
     { label: "Experience", href: "#experience" },
     { label: "Projects", href: "#projects" },
     { label: "Skills", href: "#skills" },
-    { label: "Writing", href: "#blog" },
+    { label: "Blog", href: "#blog" },
     { label: "Contact", href: "#contact" },
   ],
   ui: {
@@ -272,6 +1193,10 @@ const en: Content = {
       intro: "I build software **end-to-end** — from **backend APIs and databases** to polished **websites, mobile and desktop apps**. I like turning ideas into **fast, reliable, well-designed** products.",
       ecosystem: "Main ecosystem",
       chapters: ["A bit about me","Beyond backend","Away from the keyboard"],
+      dayToDay: {
+        label: "I enjoy",
+        items: ["APIs", "Databases", "Architecture", "Performance", "Real-time", "Integrations", "Security", "CI/CD"],
+      },
     },
     links: {
       title: "Links",
@@ -280,11 +1205,11 @@ const en: Content = {
       contact: "Get in touch",
     },
     sections: {
-      about: { title: "About" },
-      experience: { title: "Experience" },
-      projects: { title: "Projects" },
-      skills: { title: "Skills" },
-      blog: { title: "Writing" },
+      about: { title: "About", headline: "A Little About Me", intro: "I'm a developer who loves building things that **work well** and **feel good** to use. Here's a bit about what I do, how I like to work, and who I am away from the keyboard." },
+      experience: { title: "Experience", headline: "Where I've Worked", intro: "The teams I've grown with over the years, what I did there, and some of the **projects** I helped bring to life along the way." },
+      projects: { title: "Projects", headline: "Things I've Built", intro: "**Open-source tools** and **side projects** I made, mostly to solve problems I kept running into myself. Feel free to look around or try one out." },
+      skills: { title: "Skills", headline: "What I Work With", intro: "The **languages**, **frameworks** and **tools** I reach for every day, from the backend all the way to deployment." },
+      blog: { title: "Blog" },
       contact: { title: "What's Next?" },
     },
     contactModal: {
@@ -331,7 +1256,7 @@ const en: Content = {
       tools: "Tools",
     },
     skillsLearning: "Currently learning",
-    experienceLabels: { currentlyAt: "Currently at", now: "now", results: "What I did", publicProjects: "Some of the public projects I have worked on", stack: "Stack", projectPurpose: "About the project", projectWork: "Some of the work I did" },
+    experienceLabels: { currentlyAt: "Currently at", now: "now", results: "Key contributions", publicProjects: "Selected public projects I worked on", stack: "Tools and skills used here, among others" },
     contact: {
       headlineLead: "Let's build",
       headlineAccent: "something good.",
@@ -351,10 +1276,20 @@ const en: Content = {
     },
     blogList: {
       readArticle: "Read article",
-      backToWriting: "Back to Writing",
+      backToWriting: "Back to Blog",
       prev: "Previous article",
       next: "Next article",
-      published: "Published",
+      headline: "A Bit of Everything",
+      intro: "**No particular theme**, **no publishing schedule**. Just things I **enjoy**, things I'm **curious about**, and whatever else I'd like to **write about**.",
+      articles: "Articles",
+      filterLabel: "Filter by tag",
+      view: "View",
+      listView: "List",
+      gridView: "Grid",
+      pagination: "Pages",
+      page: "Page",
+      prevPage: "Previous page",
+      nextPage: "Next page",
       notFoundTitle: "Article not found",
       notFoundBody: "That article doesn't exist, or the link is out of date.",
     },
@@ -412,6 +1347,10 @@ const en: Content = {
       openInNewTab: "Open in new tab",
       copyLinkAddress: "Copy link address",
       linkAddressCopied: "Link address copied",
+      viewImage: "View image",
+      viewVideo: "View video",
+      saveImage: "Save image",
+      saveVideo: "Save video",
       copySelection: "Copy selected text",
       selectionCopied: "Text copied",
       searchGoogle: "Search on Google",
