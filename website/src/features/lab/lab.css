@@ -1,0 +1,171 @@
+/* ---- Design lab (dev only, /test123): alternative project cards ---- */
+
+.lab-page {
+  min-height: 100dvh;
+  background: var(--color-bg);
+  color: var(--color-text);
+}
+
+/* 02 Spotlight: a soft light and a lit rim follow the pointer (--mx, --my set from script). */
+.lab-spot {
+  position: relative;
+  isolation: isolate;
+}
+.lab-spot::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--color-accent) 14%, transparent), transparent 45%);
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+.lab-spot::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  z-index: -2;
+  border-radius: inherit;
+  background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), var(--color-accent), transparent 60%);
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+.lab-spot:hover::before,
+.lab-spot:hover::after {
+  opacity: 1;
+}
+
+/* 03 Neon border: a light runs around the edge. */
+@property --lab-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+.lab-conic {
+  position: relative;
+  border-radius: 1rem;
+  padding: 1px;
+  background: conic-gradient(from var(--lab-angle), transparent 0 60%, var(--color-accent) 75%, var(--color-accent-2) 85%, transparent 95%);
+  animation: lab-spin 5s linear infinite;
+}
+.lab-conic > * {
+  border-radius: calc(1rem - 1px);
+}
+@keyframes lab-spin {
+  to {
+    --lab-angle: 360deg;
+  }
+}
+
+/* 04 Ticket: a perforated stub with half-circle notches. */
+.lab-ticket {
+  --notch: 10px;
+  mask:
+    radial-gradient(circle var(--notch) at calc(100% - 7.5rem) 0, transparent 98%, #000) top / 100% 51% no-repeat,
+    radial-gradient(circle var(--notch) at calc(100% - 7.5rem) 100%, transparent 98%, #000) bottom / 100% 51% no-repeat;
+}
+.lab-perf {
+  background-image: linear-gradient(to bottom, var(--color-border) 50%, transparent 0);
+  background-size: 1px 8px;
+  background-repeat: repeat-y;
+}
+
+/* 09 Blueprint: a technical drawing grid. */
+.lab-blueprint {
+  background-color: color-mix(in srgb, var(--color-accent) 4%, var(--color-bg));
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--color-accent) 10%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--color-accent) 10%, transparent) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+
+/* 10 CRT: scanlines and a faint glow. */
+.lab-crt {
+  position: relative;
+  text-shadow: 0 0 6px color-mix(in srgb, var(--color-accent) 60%, transparent);
+}
+.lab-crt::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  background: repeating-linear-gradient(to bottom, rgb(0 0 0 / 0.18) 0 1px, transparent 1px 3px);
+}
+
+/* 11 Flip: the front turns over to the details on hover. */
+.lab-flip {
+  perspective: 1000px;
+}
+.lab-flip-inner {
+  position: relative;
+  height: 100%;
+  min-height: 15rem;
+  transform-style: preserve-3d;
+  transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.lab-flip:hover .lab-flip-inner,
+.lab-flip:focus-within .lab-flip-inner {
+  transform: rotateY(180deg);
+}
+.lab-flip-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+}
+.lab-flip-back {
+  transform: rotateY(180deg);
+}
+
+/* 12 Tilt: the card leans toward the pointer (--rx, --ry set from script). */
+.lab-tilt {
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 0.25s ease-out;
+  transform-style: preserve-3d;
+}
+.lab-tilt-pop {
+  transform: translateZ(30px);
+}
+
+/* 14 Sticker: a slightly turned card with a strip of tape. */
+.lab-tape {
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  width: 84px;
+  height: 22px;
+  transform: translateX(-50%) rotate(-3deg);
+  background: color-mix(in srgb, var(--color-accent-2) 35%, transparent);
+  backdrop-filter: blur(2px);
+}
+
+/* 16 Aurora: a slow colour wash behind the content. */
+.lab-aurora {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.lab-aurora::before {
+  content: "";
+  position: absolute;
+  inset: -40%;
+  z-index: -1;
+  background:
+    radial-gradient(closest-side, color-mix(in srgb, var(--color-accent) 35%, transparent), transparent) 20% 30% / 60% 60% no-repeat,
+    radial-gradient(closest-side, color-mix(in srgb, var(--color-accent-2) 35%, transparent), transparent) 80% 70% / 60% 60% no-repeat;
+  filter: blur(30px);
+  animation: lab-drift 14s ease-in-out infinite alternate;
+}
+@keyframes lab-drift {
+  to {
+    transform: rotate(40deg) scale(1.1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lab-conic,
+  .lab-aurora::before {
+    animation: none;
+  }
+}

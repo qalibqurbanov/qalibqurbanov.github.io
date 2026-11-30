@@ -51,14 +51,17 @@ const ready = Promise.all([loadContent(initialLocale), window.location.hash || p
 // The opening animation (see index.html) is told when the page is ready, and the page is drawn the moment the opening
 // starts to part, so the site's own entrance plays as the shutter opens.
 const intro = (window as Window & { __intro?: { appReady: () => void; open: Promise<void> } }).__intro;
+// Dev-only design lab at /test123: alternative project cards, drawn with the real content. Never part of the build.
+const lab = import.meta.env.DEV && /^\/test123\/?$/.test(window.location.pathname) ? import("@/features/lab/ProjectCardLab") : null;
 void ready.then(async ([initialContent]) => {
+  const Lab = lab ? (await lab).ProjectCardLab : null;
   intro?.appReady();
   await intro?.open;
   createRoot(rootElement).render(
     <StrictMode>
       <ThemeProvider>
         <LocaleProvider initialLocale={initialLocale} initialContent={initialContent}>
-          <App />
+          {Lab ? <Lab /> : <App />}
         </LocaleProvider>
       </ThemeProvider>
     </StrictMode>,

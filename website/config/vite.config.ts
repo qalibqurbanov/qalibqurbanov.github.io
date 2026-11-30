@@ -129,7 +129,8 @@ const repoStats = await fetchRepoStats();
 // file requests get through, a language folder without its slash is redirected, and anything else
 // is answered with the 404 page and a 404 status.
 function notFoundPage(): Plugin {
-  const pages = new Set(["/", "/index.html", "/en/", "/az/", "/ru/"]);
+  // /test123 is the dev-only design lab (see src/main.tsx); it is never built.
+  const pages = new Set(["/", "/index.html", "/en/", "/az/", "/ru/", "/test123", "/test123/"]);
   const handler =
     (read: (url: string) => Promise<string>): Connect.NextHandleFunction =>
     async (req, res, next) => {
