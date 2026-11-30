@@ -115,7 +115,7 @@ export function CustomCursor() {
     sizeWatcher.observe(canvas);
 
     const pts: { x: number; y: number; t: number }[] = [];
-    const colors: Record<Token, Rgb> = { accent: [0, 229, 255], accent2: [255, 46, 151], text: [233, 233, 245], danger: [255, 77, 109] };
+    const colors: Record<Token, Rgb> = { accent: [0, 199, 222], accent2: [222, 40, 132], text: [233, 233, 245], danger: [224, 68, 95] };
     let light = false;
     const readColors = () => {
       colors.accent = readRgb("--color-accent", colors.accent);
@@ -213,79 +213,121 @@ export function CustomCursor() {
       root.style.setProperty("--caret-h", `${Math.min(30, Math.max(12, (size || 16) * 1.15)).toFixed(1)}px`);
     };
 
-    /** One colour for the whole cursor. It is chosen against everything the cursor sits on: the surface behind it (the
-     * translucent backgrounds going up from the element, stacked until something is opaque, laid over the page colour)
-     * and, when the pointer is over a letter, the colour of that text. The candidate that stays furthest from the
-     * nearest of those in brightness wins; earlier candidates are preferred when they are nearly as good. */
-    let bgOf: Element | null = null;
-    let bgLum = 0;
+    /** One colour for the whole cursor. It is chosen against everything the cursor covers, not just the point of its
+     * tip: at the tip and at points around it, as far out as it is drawn (the dot, or the larger glyph), it reads the
+     * surface (the translucent backgrounds and gradients going up from the element, stacked until something is opaque,
+     * laid over the page colour) and whatever is painted on it there (a letter, an icon), and for a picture every
+     * colour in the square the cursor covers. The candidate that stands out best from the closest of those wins; a
+     * colour stands out from another by brightness or by hue (see `apart`). */
+    type Rgb3 = [number, number, number];
     const lumOf = (c: ArrayLike<number>) => (c[0] * 299 + c[1] * 587 + c[2] * 114) / 1000;
-    /** A computed colour as [r, g, b, alpha] in 0-255. Browsers give plain colours as rgb()/rgba(), and the colours the
-     * site mixes with color-mix() as color(srgb r g b / a) with channels from 0 to 1; both are read. */
-    const alphaOf = (raw: string | undefined) => (raw === undefined ? 1 : raw.endsWith("%") ? parseFloat(raw) / 100 : parseFloat(raw));
+    /** How far apart two colours look: their difference in brightness, or their distance as colours (scaled to the same
+     * range), whichever is larger. Pink against grey of the same brightness still stands out by hue. */
+    const apart = (a: ArrayLike<number>, b: ArrayLike<number>) =>
+      Math.max(Math.abs(lumOf(a) - lumOf(b)), Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) * 0.3);
+    /** Any CSS colour as [r, g, b, alpha], with r, g, b from 0 to 255 and alpha from 0 to 1. The browser reports colours
+     * in several forms (rgb(), color(srgb ...) from color-mix(), oklab() and others), so instead of reading the text it
+     * paints the colour on a 1x1 canvas and reads the pixel back. */
+    const swatch = document.createElement("canvas");
+    swatch.width = 1;
+    swatch.height = 1;
+    const swatchCtx = swatch.getContext("2d", { willReadFrequently: true });
+    const parsed = new Map<string, [number, number, number, number] | null>();
     const parse = (value: string): [number, number, number, number] | null => {
-      const rgb = /^rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)(?:[,\s/]+([\d.]+%?))?/.exec(value);
-      if (rgb) return [Number(rgb[1]), Number(rgb[2]), Number(rgb[3]), alphaOf(rgb[4])];
-      const srgb = /^color\(srgb\s+([\d.e-]+)\s+([\d.e-]+)\s+([\d.e-]+)(?:\s*\/\s*([\d.]+%?))?/.exec(value);
-      if (srgb) return [Number(srgb[1]) * 255, Number(srgb[2]) * 255, Number(srgb[3]) * 255, alphaOf(srgb[4])];
-      return null;
-    };
-    const backgroundLum = (target: Element) => {
-      if (target === bgOf) return bgLum;
-      bgOf = target;
-      const acc = [0, 0, 0];
-      let rem = 1;
-      for (let el: Element | null = target; el && el !== document.documentElement && rem > 0.05; el = el.parentElement) {
-        const c = parse(getComputedStyle(el).backgroundColor);
-        if (!c || !(c[3] > 0)) continue;
-        for (let i = 0; i < 3; i++) acc[i] += c[i] * c[3] * rem;
-        rem *= 1 - c[3];
+      if (!value || value === "none" || value === "transparent") return null;
+      const known = parsed.get(value);
+      if (known !== undefined) return known;
+      let out: [number, number, number, number] | null = null;
+      if (swatchCtx) {
+        swatchCtx.clearRect(0, 0, 1, 1);
+        swatchCtx.fillStyle = "#000";
+        swatchCtx.fillStyle = value;
+        swatchCtx.fillRect(0, 0, 1, 1);
+        const [r, g2, b, a] = swatchCtx.getImageData(0, 0, 1, 1).data;
+        out = [r, g2, b, a / 255];
       }
-      const page = readRgb("--color-bg", [10, 10, 18]);
-      for (let i = 0; i < 3; i++) acc[i] += page[i] * rem;
-      bgLum = lumOf(acc);
-      return bgLum;
+      if (parsed.size > 500) parsed.clear();
+      parsed.set(value, out);
+      return out;
     };
+    /** Every colour named in a background-image (the stops of a gradient). */
+    const stopsOf = (image: string) =>
+      image && image !== "none"
+        ? (image.match(/(?:rgba?|color|oklab|oklch|lab|lch|hsla?)\([^()]*\)|#[0-9a-f]{3,8}\b/gi) ?? [])
+            .map(parse)
+            .filter((c): c is [number, number, number, number] => !!c && c[3] > 0.05)
+        : [];
+    /** The surface under an element: its translucent backgrounds and background gradients going up the page, stacked
+     * until something is opaque, laid over the page colour. Remembered per element for one check. */
+    const bgCache = new Map<Element, Rgb3>();
+    const surfaceOf = (target: Element): Rgb3 => {
+      const known = bgCache.get(target);
+      if (known) return known;
+      const layers: [number, number, number, number][] = [];
+      for (let el: Element | null = target; el && el !== document.documentElement; el = el.parentElement) {
+        const style = getComputedStyle(el);
+        const clip = style.backgroundClip || style.getPropertyValue("-webkit-background-clip");
+        const stops = clip.includes("text") ? [] : stopsOf(style.backgroundImage);
+        if (stops.length) {
+          const avg = [0, 1, 2].map((i) => stops.reduce((sum, c) => sum + c[i], 0) / stops.length);
+          layers.push([avg[0], avg[1], avg[2], stops.reduce((sum, c) => sum + c[3], 0) / stops.length]);
+        }
+        const c = parse(style.backgroundColor);
+        if (c && c[3] > 0) {
+          layers.push(c);
+          if (c[3] > 0.95) break;
+        }
+      }
+      const acc: Rgb3 = [...readRgb("--color-bg", [10, 10, 18])];
+      for (let i = layers.length - 1; i >= 0; i--) {
+        const [r, g2, b, a] = layers[i];
+        acc[0] = acc[0] * (1 - a) + r * a;
+        acc[1] = acc[1] * (1 - a) + g2 * a;
+        acc[2] = acc[2] * (1 - a) + b * a;
+      }
+      bgCache.set(target, acc);
+      return acc;
+    };
+    const rgbOf = (c: [number, number, number, number]): Rgb3 => [c[0], c[1], c[2]];
     /** The colours of text that is painted with a gradient (its own colour is transparent and the letters show the
      * background through them): every colour named in the gradient of the element that clips it to the text. */
-    const gradientLums = (el: Element): number[] => {
+    const gradientColors = (el: Element): Rgb3[] => {
       for (let at: Element | null = el; at && at !== document.body; at = at.parentElement) {
         const style = getComputedStyle(at);
         const clip = style.backgroundClip || style.getPropertyValue("-webkit-background-clip");
         if (!clip.includes("text")) continue;
-        const found = style.backgroundImage.match(/(?:rgba?|color)\([^)]*\)/g) ?? [];
-        return found.map(parse).filter((c): c is [number, number, number, number] => !!c && c[3] > 0.2).map(lumOf);
+        return stopsOf(style.backgroundImage).filter((c) => c[3] > 0.2).map(rgbOf);
       }
       return [];
     };
-    /** The brightness of an icon's paint (its fills, and its lines). A small icon is no bigger than the cursor's own
-     * glyph, which covers it whole even when the pointer's tip is in one of its gaps, so every shape of it counts. On a
-     * large drawing only the shape right under the pointer does. */
-    const paintLums = (shape: Element): number[] => {
+    /** An icon's paint (its fills, and its lines). A small icon is no bigger than the cursor's own glyph, which covers
+     * it whole even when the pointer's tip is in one of its gaps, so every shape of it counts. On a large drawing only
+     * the shape right under the point does. */
+    const paintColors = (shape: Element): Rgb3[] => {
       const style = getComputedStyle(shape);
-      const out: number[] = [];
+      const out: Rgb3[] = [];
       for (const paint of [style.fill, style.stroke]) {
         const c = parse(paint);
-        if (c && c[3] * Number(style.opacity || 1) > 0.2) out.push(lumOf(c));
+        if (c && c[3] * Number(style.opacity || 1) > 0.2) out.push(rgbOf(c));
       }
       return out;
     };
-    const iconLums = (target: Element): number[] => {
+    const iconColors = (target: Element): Rgb3[] => {
       const svg = target.closest("svg");
       if (!svg) return [];
       const box = svg.getBoundingClientRect();
       if (box.width <= 40 && box.height <= 40) {
-        return [...svg.querySelectorAll("path, line, polyline, polygon, circle, rect, ellipse")].flatMap(paintLums);
+        return [...svg.querySelectorAll("path, line, polyline, polygon, circle, rect, ellipse")].flatMap(paintColors);
       }
-      return target instanceof SVGGeometryElement ? paintLums(target) : [];
+      return target instanceof SVGGeometryElement ? paintColors(target) : [];
     };
-    /** The brightness of the picture under the pointer, read from 1x1 drawings of it: an image, or a drawing on a canvas
-     * (the résumé's pages). Works for the site's own pictures; one from another site cannot be read, and is left to the background check. */
+    /** The colours of a picture under the whole cursor (a square as wide as it is drawn), read from a small drawing of
+     * that part of it: an image, or a drawing on a canvas (the résumé's pages). Every pixel is read, so thin lines and
+     * letter strokes count, and the distinct colours among them are kept (grouped into steps of 24). Works for the
+     * site's own pictures; one from another site cannot be read. */
     const sample = document.createElement("canvas");
-    sample.width = 1;
-    sample.height = 1;
     const sampleCtx = sample.getContext("2d", { willReadFrequently: true });
-    const imageLums = (target: Element): number[] => {
+    const pictureColors = (target: Element, px: number, py: number, reach: number): Rgb3[] => {
       const picture = target instanceof HTMLImageElement ? (target.complete ? target : null) : target instanceof HTMLCanvasElement && !target.closest(".custom-cursor") ? target : null;
       if (!picture || !sampleCtx) return [];
       const nw = picture instanceof HTMLImageElement ? picture.naturalWidth : picture.width;
@@ -301,78 +343,93 @@ export function CustomCursor() {
         dw = nw * scale;
         dh = nh * scale;
       }
-      const left = box.left + (box.width - dw) / 2;
-      const topEdge = box.top + (box.height - dh) / 2;
-      // The pixel under the tip and four around it, about as far out as the cursor's glyph reaches.
-      const out: number[] = [];
+      // The square under the cursor, in the picture's own pixels, drawn one screen pixel per sample.
+      const side = reach * 2 + 1;
+      const toSrcX = nw / dw;
+      const toSrcY = nh / dh;
+      const sx = (px - reach - (box.left + (box.width - dw) / 2)) * toSrcX;
+      const sy = (py - reach - (box.top + (box.height - dh) / 2)) * toSrcY;
+      if (sx + side * toSrcX < 0 || sy + side * toSrcY < 0 || sx >= nw || sy >= nh) return [];
       try {
-        for (const [ox, oy] of [[0, 0], [-6, -6], [6, -6], [-6, 6], [6, 6]]) {
-          const sx = ((x + ox - left) / dw) * nw;
-          const sy = ((y + oy - topEdge) / dh) * nh;
-          if (sx < 0 || sy < 0 || sx >= nw || sy >= nh) continue;
-          sampleCtx.clearRect(0, 0, 1, 1);
-          sampleCtx.drawImage(picture, sx, sy, 1, 1, 0, 0, 1, 1);
-          const [r, gr, b, a] = sampleCtx.getImageData(0, 0, 1, 1).data;
-          if (a > 50) out.push(lumOf([r, gr, b]));
+        if (sample.width !== side) {
+          sample.width = side;
+          sample.height = side;
         }
+        sampleCtx.clearRect(0, 0, side, side);
+        sampleCtx.drawImage(picture, sx, sy, side * toSrcX, side * toSrcY, 0, 0, side, side);
+        const data = sampleCtx.getImageData(0, 0, side, side).data;
+        const seen = new Map<number, Rgb3>();
+        for (let i = 0; i < data.length; i += 4) {
+          if (data[i + 3] <= 50) continue;
+          const key = ((data[i] / 24) | 0) * 4096 + ((data[i + 1] / 24) | 0) * 64 + ((data[i + 2] / 24) | 0);
+          if (!seen.has(key)) seen.set(key, [data[i], data[i + 1], data[i + 2]]);
+        }
+        return [...seen.values()];
       } catch {
-        // An image from another site cannot be read.
+        // A picture from another site cannot be read.
         return [];
       }
-      return out;
     };
-    /** The brightness of what is painted right under the pointer besides the background: a letter, an icon or an
-     * image pixel. Empty when the pointer is over none of them. */
-    const inkLums = (target: Element): number[] => {
-      if (target instanceof HTMLImageElement || target instanceof HTMLCanvasElement) return imageLums(target);
-      if (target instanceof SVGElement) return iconLums(target);
-      if (target.closest("video")) return [];
-      const t = textLum();
-      if (t === null) return [];
-      return t.lums;
-    };
-    /** The brightness of the letter under the pointer, or null when it is not over a letter. Gradient text gives the
-     * colours of its gradient. */
-    const textLum = (): { lums: number[] } | null => {
+    /** The colour of the letter at one point, if there is one. Gradient text gives the colours of its gradient. */
+    const textColors = (px: number, py: number): Rgb3[] => {
       const doc = document as Document & { caretPositionFromPoint?: (x: number, y: number) => { offsetNode: Node; offset: number } | null };
       let node: Node | null = null;
       let offset = 0;
       if (doc.caretPositionFromPoint) {
-        const pos = doc.caretPositionFromPoint(x, y);
+        const pos = doc.caretPositionFromPoint(px, py);
         node = pos?.offsetNode ?? null;
         offset = pos?.offset ?? 0;
       } else if (document.caretRangeFromPoint) {
-        const range = document.caretRangeFromPoint(x, y);
+        const range = document.caretRangeFromPoint(px, py);
         node = range?.startContainer ?? null;
         offset = range?.startOffset ?? 0;
       }
-      if (!node || node.nodeType !== Node.TEXT_NODE || !node.parentElement || !node.textContent) return null;
+      if (!node || node.nodeType !== Node.TEXT_NODE || !node.parentElement || !node.textContent) return [];
       const range = document.createRange();
       for (const at of [offset - 1, offset]) {
-        if (at < 0 || at >= node.textContent.length) continue;
+        if (at < 0 || at >= node.textContent.length || !node.textContent[at].trim()) continue;
         range.setStart(node, at);
         range.setEnd(node, at + 1);
         for (const r of range.getClientRects()) {
-          if (x >= r.left - 3 && x <= r.right + 3 && y >= r.top - 3 && y <= r.bottom + 3) {
+          if (px >= r.left - 1 && px <= r.right + 1 && py >= r.top && py <= r.bottom) {
             const c = parse(getComputedStyle(node.parentElement).color);
-            if (!c) return null;
-            if (c[3] < 0.2) {
-              const lums = gradientLums(node.parentElement);
-              return lums.length ? { lums } : null;
-            }
-            return { lums: [lumOf(c)] };
+            if (!c) return [];
+            return c[3] < 0.2 ? gradientColors(node.parentElement) : [rgbOf(c)];
           }
         }
       }
-      return null;
+      return [];
+    };
+    /** Everything the cursor covers: at the tip and eight points around it, as far out as it is drawn, the surface and
+     * the letter or icon there; and for a picture, every colour in the square the cursor covers (read once). */
+    const coveredColors = (target: Element): Rgb3[] => {
+      bgCache.clear();
+      const reach = state === "default" ? 4 : 8;
+      const out: Rgb3[] = [];
+      const pictures = new Set<Element>();
+      for (const [ox, oy] of [[0, 0], [-reach, 0], [reach, 0], [0, -reach], [0, reach], [-reach, -reach], [reach, -reach], [-reach, reach], [reach, reach]]) {
+        const px = x + ox;
+        const py = y + oy;
+        const el = ox === 0 && oy === 0 ? target : document.elementFromPoint(px, py);
+        if (!el) continue;
+        out.push(surfaceOf(el));
+        if (el instanceof HTMLImageElement || el instanceof HTMLCanvasElement) {
+          if (!pictures.has(el)) {
+            pictures.add(el);
+            out.push(...pictureColors(el, x, y, reach));
+          }
+        } else if (el instanceof SVGElement) out.push(...iconColors(el));
+        else if (!el.closest("video")) out.push(...textColors(px, py));
+      }
+      return out;
     };
     const WHITE: Rgb = [255, 255, 255];
     const INK: Rgb = [20, 16, 40];
     let curKey = "";
     const syncColor = (target: EventTarget | null) => {
       if (!(target instanceof Element)) return;
-      const refs = [backgroundLum(target), ...inkLums(target)];
-      const contrast = (c: Rgb) => Math.min(...refs.map((r) => Math.abs(lumOf(c) - r)));
+      const refs = coveredColors(target);
+      const contrast = (c: Rgb) => Math.min(...refs.map((r) => apart(c, r)));
       // The cursor keeps its own look (white dot, cyan or magenta glyphs) and is only recoloured, as a whole, when
       // that look would be hard to see against what is under it.
       const own: Rgb = state === "default" ? WHITE : state === "no" ? colors.danger : state === "help" || state === "download" ? colors.accent2 : colors.accent;
@@ -382,8 +439,10 @@ export function CustomCursor() {
         const scores = options.map(contrast);
         const best = Math.max(...scores);
         // An earlier candidate wins when it is nearly as good, but "nearly" shrinks when every candidate is weak (over
-        // dark letters on a white page, say), so a colour that would vanish never wins over one that shows.
-        key = options[scores.findIndex((v) => v >= best - Math.min(30, best * 0.2))].join(",");
+        // dark letters on a white page, say), and it never reaches below the point where a colour stops standing out
+        // (45, see `apart`) while a better one is above it: a colour that would vanish never wins over one that shows.
+        const enough = Math.max(best - Math.min(30, best * 0.2), Math.min(best, 45));
+        key = options[scores.findIndex((v) => v >= enough)].join(",");
       }
       if (key === curKey) return;
       curKey = key;
@@ -421,7 +480,6 @@ export function CustomCursor() {
       settleFrame = requestAnimationFrame(() => {
         settleFrame = 0;
         if (!lastTarget) return;
-        bgOf = null;
         syncColor(lastTarget);
       });
     };
