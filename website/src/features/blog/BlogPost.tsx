@@ -49,9 +49,20 @@ function ArticleBody({ blocks }: { blocks: PostBlock[] }) {
 function Accordion({ block }: { block: Extract<PostBlock, { type: "accordion" }> }) {
   const parts = useContext(OpenPart);
   const open = parts.open === block.title;
-  // The inside is built the first time it opens and then kept, so closing can still play its animation.
+  // The inside is built when it opens. When it closes, every video in it is paused at once (so the sound stops), and once the closing
+  // animation has played the inside is taken down altogether: nothing in it keeps playing or stays open, and opening it again starts
+  // everything afresh (a clip from its start).
   const [seen, setSeen] = useState(open);
   const panelId = useId();
+  const panel = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (open) return;
+    panel.current?.querySelectorAll("iframe").forEach((frame) => {
+      frame.contentWindow?.postMessage(JSON.stringify({ event: "command", func: "pauseVideo", args: [] }), "https://www.youtube-nocookie.com");
+    });
+    const clear = window.setTimeout(() => setSeen(false), 520);
+    return () => window.clearTimeout(clear);
+  }, [open]);
   return (
     <div className={`post-part rounded-xl transition-shadow ${EASE} [p+&]:mt-8 ring-1 ${open ? "ring-accent/40" : "ring-accent/15 hover:ring-accent/30"}`}>
       {/* The bar. A link cannot sit inside a button, so the button fills the bar from behind, and only the links on top
@@ -99,7 +110,7 @@ function Accordion({ block }: { block: Extract<PostBlock, { type: "accordion" }>
           className={`pointer-events-none relative shrink-0 text-muted transition-[transform,color] ${EASE} ${open ? "rotate-180 text-accent" : ""}`}
         />
       </div>
-      <div id={panelId} className={`grid transition-[grid-template-rows] ${EASE} ${open ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}>
+      <div ref={panel} id={panelId} className={`grid transition-[grid-template-rows] ${EASE} ${open ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}>
         <div
           className={`min-h-0 overflow-hidden transition-[opacity,transform] ${EASE} ${open ? "translate-y-0 opacity-100 delay-75" : "-translate-y-2 opacity-0"}`}
           inert={!open}
