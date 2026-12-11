@@ -172,6 +172,110 @@
   }
 }
 
+/* Liquid diagonal, soft throughout: the slice's diagonal edge is a long fade (a mask that slides across on hover), the colours are the
+   accents mixed down toward the card, the liquid's outline is feathered, and everything moves slowly. Each card sets its own random values
+   for the variables used here (see makeLiquid in MoreCardStyles.tsx), so every card looks and moves differently. */
+.lx-bd-slice {
+  -webkit-mask-image: linear-gradient(var(--edge, 104deg), transparent 0%, transparent 38%, rgb(0 0 0 / 0.55) 54%, #000 70%, #000 100%);
+  mask-image: linear-gradient(var(--edge, 104deg), transparent 0%, transparent 38%, rgb(0 0 0 / 0.55) 54%, #000 70%, #000 100%);
+  -webkit-mask-size: 300% 100%;
+  mask-size: 300% 100%;
+  -webkit-mask-position: 57% 0;
+  mask-position: 57% 0;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  transition:
+    -webkit-mask-position 1.3s cubic-bezier(0.45, 0, 0.2, 1),
+    mask-position 1.3s cubic-bezier(0.45, 0, 0.2, 1);
+}
+.group:hover .lx-bd-slice {
+  -webkit-mask-position: 100% 0;
+  mask-position: 100% 0;
+}
+.lx-bd-wash {
+  background: linear-gradient(var(--wash, 135deg), var(--ca) 10%, var(--cb) 90%);
+  opacity: 0;
+  transition: opacity 1.2s ease;
+}
+.group:hover .lx-bd-wash {
+  opacity: 1;
+}
+
+/* The liquid: two orbs that drift in the corner on their own (the filter that makes them melt together is on .lx-bd-goo, set in the card),
+   and a drop, pulled out of one of them by the code, that follows the pointer. On hover the two orbs swell and spread to fill the card. */
+.lx-bd-goo {
+  /* Larger than the card on every side, so the filter's soft edge (it blurs in the empty space around the shapes) falls out of sight. */
+  position: absolute;
+  inset: -4rem;
+}
+.lx-bd-orb {
+  position: absolute;
+  border-radius: 50%;
+  will-change: transform;
+}
+.lx-bd-a {
+  right: calc(var(--ar, 1rem) + 0rem);
+  top: var(--at, 1rem);
+  width: var(--aw, 15rem);
+  height: var(--aw, 15rem);
+  background: var(--ca);
+  animation: lx-bd-float-a var(--ad, 13s) ease-in-out var(--aph, 0s) infinite alternate;
+  transition:
+    scale 1.7s cubic-bezier(0.45, 0, 0.2, 1),
+    translate 1.7s cubic-bezier(0.45, 0, 0.2, 1);
+}
+.group:hover .lx-bd-a {
+  scale: var(--has, 3.3);
+  translate: var(--hax, -10rem) var(--hay, 0.5rem);
+}
+.lx-bd-b {
+  right: var(--br, 2rem);
+  bottom: var(--bb, 0);
+  width: var(--bw, 12rem);
+  height: var(--bw, 12rem);
+  background: var(--cb);
+  animation: lx-bd-float-b var(--bd, 16s) ease-in-out var(--bph, 0s) infinite alternate;
+  transition:
+    scale 1.7s cubic-bezier(0.45, 0, 0.2, 1),
+    translate 1.7s cubic-bezier(0.45, 0, 0.2, 1);
+}
+.group:hover .lx-bd-b {
+  scale: var(--hbs, 2.7);
+  translate: var(--hbx, -3.5rem) var(--hby, 1rem);
+}
+/* The drop: the same colour as the orb it comes from, so it cannot be seen while it is inside it. Its place, size and timing are set by the code. */
+.lx-bd-c {
+  left: 0;
+  top: 0;
+  width: 8rem;
+  height: 8rem;
+  margin: -4rem 0 0 -4rem;
+  background: var(--cs, var(--ca));
+  transform: scale(0);
+}
+@keyframes lx-bd-float-a {
+  to {
+    transform: translate(var(--ax, -2.2rem), var(--ay, 2rem)) scale(var(--as, 1.12));
+  }
+}
+@keyframes lx-bd-float-b {
+  to {
+    transform: translate(var(--bx, -3rem), var(--by, -2.4rem)) scale(var(--bs, 0.9));
+  }
+}
+/* The big number is an outline that fills in as the liquid arrives. */
+.lx-bd-num {
+  color: transparent;
+  -webkit-text-stroke: 1.5px color-mix(in srgb, var(--color-text) 38%, transparent);
+  transition:
+    color 0.9s ease 0.2s,
+    -webkit-text-stroke-color 0.9s ease;
+}
+.group:hover .lx-bd-num {
+  color: rgb(255 255 255 / 0.9);
+  -webkit-text-stroke-color: transparent;
+}
+
 /* 26 Clay: soft, pressed-out surface. */
 .lx-clay {
   background: var(--color-surface);
@@ -259,6 +363,8 @@
   .lx-orbit-ring,
   .lx-orbit-chip > span,
   .lx-blob,
+  .lx-bd-a,
+  .lx-bd-b,
   .group:hover .lx-glitch::before,
   .group:hover .lx-glitch::after {
     animation: none;

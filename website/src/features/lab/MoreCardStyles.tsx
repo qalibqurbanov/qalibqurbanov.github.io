@@ -1,5 +1,5 @@
 import { ArrowUpRight, Folder, Sparkles, Star } from "lucide-react";
-import { Fragment, useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useId, useRef, useState } from "react";
 import type { CSSProperties, MouseEvent } from "react";
 
 import type { CardProps, Variant } from "./ProjectCardLab";
@@ -19,7 +19,10 @@ function HoloCard({ project }: CardProps) {
     event.currentTarget.style.setProperty("--py", String((event.clientY - box.top) / box.height));
   };
   return (
-    <article onMouseMove={shine} className="lx-holo group relative flex h-full flex-col rounded-2xl border border-white/10 bg-gradient-to-br from-surface to-surface-2 p-6">
+    <article
+      onMouseMove={shine}
+      className="lx-holo group relative flex h-full flex-col rounded-2xl border border-white/10 bg-gradient-to-br from-surface to-surface-2 p-6"
+    >
       <Cover href={href} label={project.title} />
       <div className="flex items-center justify-between">
         <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-medium backdrop-blur">
@@ -42,7 +45,9 @@ function GlitchCard({ project, index }: CardProps) {
   return (
     <article className="group relative flex h-full flex-col overflow-hidden rounded-lg border border-border bg-[#07070d] p-6">
       <Cover href={href} label={project.title} />
-      <span className="font-mono text-[11px] text-accent-2">ERR_{num(index)} // {project.kind}</span>
+      <span className="font-mono text-[11px] text-accent-2">
+        ERR_{num(index)} // {project.kind}
+      </span>
       <h3 className="mt-4 font-display text-2xl font-bold uppercase tracking-tight">
         <span className="lx-glitch" data-text={project.title}>
           {project.title}
@@ -358,6 +363,185 @@ function DiagonalCard({ project, index }: CardProps) {
   );
 }
 
+/* ---- Liquid diagonal: 25 Blob and 30 Diagonal in one ---- */
+
+/** A random number between two values. */
+const rand = (min: number, max: number) => min + Math.random() * (max - min);
+
+/** The character of one liquid card, made up afresh for each card each time the page loads, so no two cards look or move alike: which colour
+ * each orb takes, how big the orbs are and where they sit in the corner, which way and how fast each drifts, how far and which way each
+ * spreads when the card is pointed at, the angle of the diagonal fade and of the wash, and which of the two orbs the pointer's drop comes
+ * out of. */
+function makeLiquid() {
+  const cyan = "color-mix(in srgb, var(--color-accent) 72%, var(--color-surface))";
+  const rose = "color-mix(in srgb, var(--color-accent-2) 64%, var(--color-surface))";
+  const swap = Math.random() < 0.5;
+  const source = Math.random() < 0.5 ? "a" : "b";
+  const ca = swap ? rose : cyan;
+  const cb = swap ? cyan : rose;
+  const vars = {
+    "--ca": ca,
+    "--cb": cb,
+    "--cs": source === "a" ? ca : cb,
+    "--aw": `${rand(11, 18).toFixed(1)}rem`,
+    "--bw": `${rand(9, 15).toFixed(1)}rem`,
+    "--ar": `${rand(0, 2.5).toFixed(1)}rem`,
+    "--at": `${rand(0, 2.5).toFixed(1)}rem`,
+    "--br": `${rand(1, 4).toFixed(1)}rem`,
+    "--bb": `${rand(1.5, 4.5).toFixed(1)}rem`,
+    "--ad": `${rand(9, 19).toFixed(1)}s`,
+    "--bd": `${rand(12, 23).toFixed(1)}s`,
+    "--aph": `-${rand(0, 19).toFixed(1)}s`,
+    "--bph": `-${rand(0, 23).toFixed(1)}s`,
+    "--ax": `${rand(-3, 1).toFixed(1)}rem`,
+    "--ay": `${rand(-2, 2.5).toFixed(1)}rem`,
+    "--as": rand(0.85, 1.25).toFixed(2),
+    "--bx": `${rand(-3, 1).toFixed(1)}rem`,
+    "--by": `${rand(-2.5, 1.5).toFixed(1)}rem`,
+    "--bs": rand(0.8, 1.2).toFixed(2),
+    "--has": rand(2.8, 3.8).toFixed(2),
+    "--hax": `${rand(-12, -6).toFixed(1)}rem`,
+    "--hay": `${rand(-1.5, 3.5).toFixed(1)}rem`,
+    "--hbs": rand(2.3, 3.2).toFixed(2),
+    "--hbx": `${rand(-6, -1).toFixed(1)}rem`,
+    "--hby": `${rand(-2.5, 2).toFixed(1)}rem`,
+    "--edge": `${rand(96, 114).toFixed(0)}deg`,
+    "--wash": `${rand(100, 170).toFixed(0)}deg`,
+  } as CSSProperties;
+  return { source, vars };
+}
+
+function BlobDiagonalCard({ project, index }: CardProps) {
+  const { href, num } = useBits(project);
+  const goo = `goo${useId().replace(/:/g, "")}`;
+  const [liquid] = useState(makeLiquid);
+  const field = useRef<HTMLDivElement>(null);
+  const drop = useRef<HTMLSpanElement>(null);
+  const orbA = useRef<HTMLSpanElement>(null);
+  const orbB = useRef<HTMLSpanElement>(null);
+  const frame = useRef(0);
+
+  // Where things are, in the liquid's own coordinates (its box starts a little outside the card).
+  const local = (clientX: number, clientY: number): [number, number] => {
+    const box = field.current?.getBoundingClientRect();
+    return box ? [clientX - box.left, clientY - box.top] : [0, 0];
+  };
+  /** The centre of the orb the drop belongs to, where it is right now (the orb drifts and swells). */
+  const orbCentre = (): [number, number] => {
+    const box = (liquid.source === "a" ? orbA : orbB).current?.getBoundingClientRect();
+    return box ? local(box.left + box.width / 2, box.top + box.height / 2) : [0, 0];
+  };
+  const put = (x: number, y: number, scale: number, move: string, grow: string) => {
+    const el = drop.current;
+    if (!el) return;
+    el.style.transition = `left ${move}, top ${move}, transform ${grow}`;
+    el.style.left = `${x}px`;
+    el.style.top = `${y}px`;
+    el.style.transform = `scale(${scale})`;
+  };
+
+  // The drop is a piece of the card's own liquid. Pointed at, it starts inside its orb (the same colour, so it cannot be seen there), and
+  // pulls away toward the pointer, the goo stretching a neck between them; it follows the pointer with a little lag. When the pointer
+  // leaves, it flows back toward its orb (which is still moving, so it keeps heading for where it is now) and melts into it.
+  const enter = (event: MouseEvent<HTMLElement>) => {
+    cancelAnimationFrame(frame.current);
+    const el = drop.current;
+    if (!el) return;
+    const [ox, oy] = orbCentre();
+    put(ox, oy, 0.55, "0s", "0s");
+    void el.offsetWidth;
+    const [px, py] = local(event.clientX, event.clientY);
+    put(px, py, 1, "1000ms cubic-bezier(0.3, 0.8, 0.2, 1)", "1200ms cubic-bezier(0.25, 0.8, 0.25, 1)");
+  };
+  const move = (event: MouseEvent<HTMLElement>) => {
+    const [px, py] = local(event.clientX, event.clientY);
+    const el = drop.current;
+    if (el) {
+      el.style.transition = "left 650ms cubic-bezier(0.2, 0.8, 0.2, 1), top 650ms cubic-bezier(0.2, 0.8, 0.2, 1), transform 1200ms cubic-bezier(0.25, 0.8, 0.25, 1)";
+      el.style.left = `${px}px`;
+      el.style.top = `${py}px`;
+    }
+  };
+  const leave = () => {
+    cancelAnimationFrame(frame.current);
+    const el = drop.current;
+    if (!el) return;
+    // The return is moved by code, not by a CSS transition: the orb it is heading for is still moving and shrinking back, so the drop keeps
+    // steering toward where the orb is now. It flows at a pace that picks up as it goes, shrinks as it nears, and is swallowed by the orb.
+    el.style.transition = "none";
+    let x = parseFloat(el.style.left) || 0;
+    let y = parseFloat(el.style.top) || 0;
+    let scale = new DOMMatrixReadOnly(getComputedStyle(el).transform).a || 0;
+    const started = performance.now();
+    let last = started;
+    const home = (now: number) => {
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      const elapsed = (now - started) / 1000;
+      const [ox, oy] = orbCentre();
+      const pull = 1 - Math.exp(-(3.5 + elapsed * 5) * dt);
+      x += (ox - x) * pull;
+      y += (oy - y) * pull;
+      const gap = Math.hypot(ox - x, oy - y);
+      const aim = gap < 36 ? 0 : 0.55;
+      scale += (aim - scale) * (1 - Math.exp(-5 * dt));
+      el.style.left = `${x}px`;
+      el.style.top = `${y}px`;
+      el.style.transform = `scale(${Math.max(0, scale)})`;
+      if ((gap < 4 && scale < 0.04) || elapsed > 3.5) {
+        el.style.transform = "scale(0)";
+        return;
+      }
+      frame.current = requestAnimationFrame(home);
+    };
+    frame.current = requestAnimationFrame(home);
+  };
+
+  return (
+    <article
+      onMouseEnter={enter}
+      onMouseMove={move}
+      onMouseLeave={leave}
+      style={liquid.vars}
+      className="group relative flex h-full min-h-64 flex-col overflow-hidden rounded-[2rem] border border-border bg-surface p-7"
+    >
+      {/* The goo: blurring shapes and then sharpening them again makes shapes that touch melt into one another, like liquid. */}
+      <svg width="0" height="0" className="absolute" aria-hidden="true">
+        <filter id={goo}>
+          <feGaussianBlur in="SourceGraphic" stdDeviation="12" result="blur" />
+          <feColorMatrix in="blur" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 11 -4.5" />
+        </filter>
+      </svg>
+      {/* The Diagonal card's corner slice, made of liquid, with a soft diagonal edge. Pointed at, the slice slides softly over the whole card, a
+          gentle gradient fades in under it so the text is readable everywhere, and the two orbs in the corner swell and spread until they fill
+          the card. The drop that follows the pointer is pulled out of one of them and flows back into it (see above). */}
+      <div className="lx-bd-slice absolute inset-0" aria-hidden="true">
+        <span className="lx-bd-wash absolute inset-0" />
+        <div ref={field} className="lx-bd-goo" style={{ filter: `url(#${goo})` }}>
+          <span ref={orbA} className="lx-bd-orb lx-bd-a" />
+          <span ref={orbB} className="lx-bd-orb lx-bd-b" />
+          <span ref={drop} className="lx-bd-orb lx-bd-c" />
+        </div>
+      </div>
+      <Cover href={href} label={project.title} />
+      <span className="lx-bd-num absolute right-6 top-3 font-display text-6xl font-black">{num(index)}</span>
+      <div className="relative mt-auto transition-colors duration-500 group-hover:text-white">
+        <p className="text-xs font-semibold uppercase tracking-[0.25em] opacity-70">{project.kind}</p>
+        <h3 className="mt-3 max-w-[70%] font-display text-2xl font-bold leading-tight">{project.title}</h3>
+        <p className="mt-3 max-w-[75%] text-sm leading-relaxed opacity-80">{project.description}</p>
+      </div>
+      <div className="relative mt-5 flex items-center justify-between transition-colors duration-500 group-hover:text-white">
+        <span className="transition-colors duration-500 group-hover:[&_*]:!text-white">
+          <Figures project={project} />
+        </span>
+        <span className="flex h-10 w-10 items-center justify-center rounded-full bg-text text-bg transition-[transform,background-color,color] duration-500 group-hover:rotate-[405deg] group-hover:bg-bg group-hover:text-text">
+          <ArrowUpRight size={18} />
+        </span>
+      </div>
+    </article>
+  );
+}
+
 /* ---- 31 Circuit ---- */
 function CircuitCard({ project }: CardProps) {
   const { href, stack } = useBits(project);
@@ -377,7 +561,10 @@ function CircuitCard({ project }: CardProps) {
       <div className="relative ml-5 mt-3 border-l-2 border-accent/30 pl-6">
         {chips.map((s, i) => (
           <div key={s} className="relative py-1.5">
-            <span className="absolute -left-6 top-1/2 h-0.5 w-5 bg-accent/30 transition-colors duration-300 group-hover:bg-accent" style={{ transitionDelay: `${i * 90}ms` }} />
+            <span
+              className="absolute -left-6 top-1/2 h-0.5 w-5 bg-accent/30 transition-colors duration-300 group-hover:bg-accent"
+              style={{ transitionDelay: `${i * 90}ms` }}
+            />
             <span
               className="absolute -left-[1.6rem] top-1/2 h-2 w-2 -translate-y-1/2 rounded-full bg-accent/40 transition-colors duration-300 group-hover:bg-accent group-hover:shadow-[0_0_8px_var(--color-accent)]"
               style={{ transitionDelay: `${i * 90}ms` }}
@@ -414,10 +601,7 @@ function TypewriterCard({ project }: CardProps) {
     return () => window.clearInterval(timer.current);
   }, [typing, project.description.length]);
   return (
-    <article
-      onMouseEnter={() => setTyping(true)}
-      className="group relative flex h-full flex-col rounded-xl border border-border bg-surface/70 p-6"
-    >
+    <article onMouseEnter={() => setTyping(true)} className="group relative flex h-full flex-col rounded-xl border border-border bg-surface/70 p-6">
       <Cover href={href} label={project.title} />
       <p className="font-mono text-[11px] text-accent-2">{project.kind.toLowerCase()}.txt</p>
       <h3 className="mt-2 font-display text-xl font-semibold">{project.title}</h3>
@@ -516,4 +700,9 @@ export const MORE_VARIANTS: Variant[] = [
   { name: "Typewriter", note: "The description types itself out when you point at it.", Card: TypewriterCard },
   { name: "Element", note: "A periodic-table tile: number, symbol and stars as the mass.", Card: ElementCard },
   { name: "Kinetic type", note: "The letters of the title rise one after another on hover.", Card: KineticCard },
+  {
+    name: "Liquid diagonal",
+    note: "Diagonal's corner slice made of gooey liquid that melts together; on hover it floods the card and a drop follows the pointer.",
+    Card: BlobDiagonalCard,
+  },
 ];
