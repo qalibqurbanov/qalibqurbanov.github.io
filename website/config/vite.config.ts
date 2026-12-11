@@ -51,7 +51,7 @@ async function fetchRepoStats() {
   }
   let source = "";
   try {
-    for (const file of ["shared.ts", "en.ts"]) source += fs.readFileSync(path.resolve(dirname, "../src/content", file), "utf8");
+    for (const file of ["shared.ts", "pages/projects/en.ts"]) source += fs.readFileSync(path.resolve(dirname, "../src/content", file), "utf8");
   } catch {
     return stats;
   }

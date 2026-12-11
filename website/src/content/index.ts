@@ -9,9 +9,9 @@ import type { Content } from "@/types/content";
  * write a `Content` tree in its own file, and register the loader below.
  */
 const loaders: Record<Locale, () => Promise<{ default: Content }>> = {
-  en: () => import("./en"),
-  az: () => import("./az"),
-  ru: () => import("./ru"),
+  en: () => import("./locales/en"),
+  az: () => import("./locales/az"),
+  ru: () => import("./locales/ru"),
 };
 
 const cache = new Map<Locale, Promise<Content>>();

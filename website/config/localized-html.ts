@@ -351,7 +351,7 @@ async function loadContents(root: string): Promise<Record<string, ViewContent>> 
   try {
     const contents: Record<string, ViewContent> = {};
     for (const page of PAGES) {
-      const module = (await server.ssrLoadModule(`/src/content/${page.code}.ts`)) as { default: ViewContent };
+      const module = (await server.ssrLoadModule(`/src/content/locales/${page.code}.ts`)) as { default: ViewContent };
       contents[page.code] = module.default;
     }
     return contents;
