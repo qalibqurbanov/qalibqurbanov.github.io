@@ -1,4 +1,4 @@
-import { isNotFoundPage } from "@/lib/notFound";
+import { isNotFoundPage } from "@/lib/routing/notFound";
 
 export type Locale = "en" | "az" | "ru";
 

@@ -3,10 +3,10 @@ import type { CSSProperties, MouseEvent, ReactNode } from "react";
 
 import { GithubIcon } from "@/components/icons/BrandIcons";
 import { useContent } from "@/i18n/context";
-import { formatDate } from "@/lib/date";
-import { isDownloadUrl } from "@/lib/projectLinks";
-import { repoStatsFor } from "@/lib/repoStats";
-import { viewPath } from "@/lib/viewPath";
+import { formatDate } from "@/lib/time/date";
+import { isDownloadUrl } from "@/lib/github/projectLinks";
+import { repoStatsFor } from "@/lib/github/repoStats";
+import { viewPath } from "@/lib/routing/viewPath";
 import type { Project } from "@/types/content";
 
 import "./lab.css";

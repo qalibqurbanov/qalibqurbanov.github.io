@@ -6,7 +6,7 @@ import { preloadDialogs, preloadSections } from "@/app/sections";
 import { loadContent } from "@/content";
 import { LocaleProvider } from "@/i18n/LocaleProvider";
 import { resolveInitialLocale } from "@/i18n/locale";
-import { parseViewPath } from "@/lib/viewPath";
+import { parseViewPath } from "@/lib/routing/viewPath";
 import { ThemeProvider } from "@/theme/ThemeProvider";
 
 // Fonts are served from the site itself (no Google round trip); swap shows text at once in a fallback.

@@ -6,7 +6,7 @@ import { Reveal } from "@/components/ui/Reveal";
 import { Section } from "@/components/ui/SectionHeading";
 import { useClock } from "@/hooks/useClock";
 import { useContent, useLocale } from "@/i18n/context";
-import { formatDuration } from "@/lib/duration";
+import { formatDuration } from "@/lib/time/duration";
 import type { ExperienceItem, ExperienceLink } from "@/types/content";
 
 function hostOf(link: ExperienceLink): string {

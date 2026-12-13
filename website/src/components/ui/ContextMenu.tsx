@@ -9,7 +9,7 @@ import type { MediaTarget } from "@/components/media/openMedia";
 import { openMediaViewer, saveMedia } from "@/components/media/openMedia";
 import { useContent, useLocale } from "@/i18n/context";
 import type { Locale } from "@/i18n/locale";
-import { reportBugUrl, SITE_REPO_URL } from "@/lib/githubIssue";
+import { reportBugUrl, SITE_REPO_URL } from "@/lib/github/githubIssue";
 
 /** How long the "Copied!" swap stays up before the menu auto-closes. */
 const COPY_FEEDBACK_MS = 900;

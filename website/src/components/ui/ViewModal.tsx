@@ -21,7 +21,7 @@ interface ViewModalProps {
 }
 
 /** Modal shell shared by the project, résumé, article and contact views: everything around the dialog is
- * dimmed and blurred, and the dialog rises in and sinks out (see the dialog rules in theme.css). It has no bar
+ * dimmed and blurred, and the dialog rises in and sinks out (see the dialog rules in styles/base.css). It has no bar
  * of its own: the panel inside brings its close button, and Esc or a click outside closes it too. */
 export function ViewModal({
   title,

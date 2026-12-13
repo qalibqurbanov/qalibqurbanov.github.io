@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { loadContent } from "@/content";
 import { useClock } from "@/hooks/useClock";
-import { careerYears, withLiveStats } from "@/lib/liveStats";
+import { careerYears, withLiveStats } from "@/lib/time/liveStats";
 import type { Content } from "@/types/content";
 
 import { LocaleContext, type LocaleContextValue } from "./context";

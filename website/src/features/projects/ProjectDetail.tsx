@@ -8,7 +8,7 @@ import { Reveal } from "@/components/ui/Reveal";
 import { ViewModal } from "@/components/ui/ViewModal";
 import { projectHref, useProjectRoute } from "@/hooks/useProjectRoute";
 import { useContent } from "@/i18n/context";
-import { isDownloadUrl } from "@/lib/projectLinks";
+import { isDownloadUrl } from "@/lib/github/projectLinks";
 import type { Project } from "@/types/content";
 
 interface ProjectDetailProps {

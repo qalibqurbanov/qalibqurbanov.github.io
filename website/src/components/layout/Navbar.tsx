@@ -11,8 +11,8 @@ import { usePage } from "@/hooks/usePage";
 import { resumeHref } from "@/hooks/useProjectRoute";
 import { useClock } from "@/hooks/useClock";
 import { useContent } from "@/i18n/context";
-import { reportBugUrl, SITE_REPO_URL } from "@/lib/githubIssue";
-import { useNotFound } from "@/lib/notFound";
+import { reportBugUrl, SITE_REPO_URL } from "@/lib/github/githubIssue";
+import { useNotFound } from "@/lib/routing/notFound";
 
 import { PAGE_ICONS, TOOL, useSocialLinks } from "./shared";
 

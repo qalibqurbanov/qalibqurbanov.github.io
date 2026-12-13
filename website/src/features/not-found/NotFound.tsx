@@ -2,7 +2,7 @@ import { useEffect } from "react";
 
 import { useContent, useLocale } from "@/i18n/context";
 import { pathForLocale } from "@/i18n/locale";
-import { dismissNotFound, missingPath } from "@/lib/notFound";
+import { dismissNotFound, missingPath } from "@/lib/routing/notFound";
 
 /** The 404 view: it takes the place of the page in the content area, with the sidebar still beside it.
  * It names the address that was not found and gives way to the site on any move to a section. */

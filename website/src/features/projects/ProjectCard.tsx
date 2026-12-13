@@ -5,7 +5,7 @@ import { Reveal } from "@/components/ui/Reveal";
 import { projectHref } from "@/hooks/useProjectRoute";
 import { useContent } from "@/i18n/context";
 import { format } from "@/lib/format";
-import { isDownloadUrl } from "@/lib/projectLinks";
+import { isDownloadUrl } from "@/lib/github/projectLinks";
 import type { Project } from "@/types/content";
 
 import { ProjectStatusBar } from "./ProjectStatusBar";

@@ -22,7 +22,7 @@ const REST: Pose = { px: 0, py: 0, rx: 0, ry: 0, mx: 50, my: 50 };
 /** My picture, with two thin rings in the site's colours. Pointed at, a cyan-and-magenta aurora glows behind it and
  * follows the pointer, and the picture and the two rings drift toward the pointer at different speeds, so they come
  * apart like layers. The movement is eased frame by frame, so it glides instead of following every jolt of the pointer,
- * and it settles back gently. The values are written straight to CSS variables (see `.avatar` in theme.css), so
+ * and it settles back gently. The values are written straight to CSS variables (see `.avatar` in avatar.css), so
  * nothing re-renders while it moves. */
 export function Avatar({ src, alt }: { src: string; alt: string }) {
   const stage = useRef<HTMLSpanElement>(null);

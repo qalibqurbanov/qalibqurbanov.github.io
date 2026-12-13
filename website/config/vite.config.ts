@@ -32,7 +32,7 @@ const buildInfo = {
 // A snapshot of the branch, stars and downloads of every repository
 // the projects link to. It is only the first paint and the fallback: the site
 // refreshes the numbers itself from the GitHub API in the visitor's browser (see
-// src/lib/repoStats.ts), so they do not go stale between deploys. The deploy
+// src/lib/github/repoStats.ts), so they do not go stale between deploys. The deploy
 // workflow passes GITHUB_TOKEN to stay clear of rate limits; any failure just
 // leaves that repository out of the snapshot.
 async function fetchRepoStats() {

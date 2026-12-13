@@ -1,8 +1,8 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 
 import { prefersReducedMotion } from "@/lib/motion";
-import { isNotFoundPage } from "@/lib/notFound";
-import { parseViewPath } from "@/lib/viewPath";
+import { isNotFoundPage } from "@/lib/routing/notFound";
+import { parseViewPath } from "@/lib/routing/viewPath";
 
 /** The pages of the site, in the order of the menu. Each is one section shown on its own. The last, Links, is not in the menu:
  * it is opened from the picture. */
@@ -11,7 +11,7 @@ export type Page = (typeof PAGES)[number];
 
 const FIRST: Page = "home";
 
-/** How long the page being left takes to slide away (see `.page-leave` in theme.css). */
+/** How long the page being left takes to slide away (see `.page-leave` in styles/motion.css). */
 const LEAVE_MS = 240;
 
 function fromHash(): Page | null {

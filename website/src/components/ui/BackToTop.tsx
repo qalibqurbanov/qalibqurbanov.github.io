@@ -2,7 +2,7 @@ import { ArrowUp } from "lucide-react";
 
 import { useContent } from "@/i18n/context";
 import { useScrolledPast } from "@/hooks/useScrollPosition";
-import { scrollToTop } from "@/lib/scroll";
+import { scrollToTop } from "@/lib/routing/scroll";
 
 export function BackToTop() {
   const { ui } = useContent();

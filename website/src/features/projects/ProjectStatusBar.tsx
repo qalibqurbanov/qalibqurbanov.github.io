@@ -2,8 +2,8 @@ import { Download, GitBranch, Star } from "lucide-react";
 
 import { useContent, useLocale } from "@/i18n/context";
 import { getLocaleMeta } from "@/i18n/locale";
-import { formatDate } from "@/lib/date";
-import { repoStatsFor } from "@/lib/repoStats";
+import { formatDate } from "@/lib/time/date";
+import { repoStatsFor } from "@/lib/github/repoStats";
 
 /** The thin bar of repository figures along a project card's bottom edge: branch,
  * newest commit (hash and date), stars and downloads. The numbers are read from

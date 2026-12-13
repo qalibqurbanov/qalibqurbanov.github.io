@@ -2,8 +2,8 @@ import { useCallback, useSyncExternalStore } from "react";
 
 import { currentPage, resumePage, type Page } from "@/hooks/usePage";
 import { DEFAULT_LOCALE, localeFromPath, pathForLocale } from "@/i18n/locale";
-import { isNotFoundPage } from "@/lib/notFound";
-import { parseViewPath, viewPath } from "@/lib/viewPath";
+import { isNotFoundPage } from "@/lib/routing/notFound";
+import { parseViewPath, viewPath } from "@/lib/routing/viewPath";
 
 // Deliberately not a routing library: the pages of the site (#about, #projects…) are hashes that
 // the site reads itself. The full-page views have real addresses instead: a project is

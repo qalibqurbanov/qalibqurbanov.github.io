@@ -1,2 +1,21 @@
 @import "tailwindcss";
-@import "../theme/theme.css";
+
+/* The site's styles, one file per concern. The order matters: later files build on earlier ones.
+   The theme (colours, fonts, the light mode) is in ../theme; what belongs to one page or component sits next to it. */
+@import "../theme/tokens.css";
+@import "./base.css";
+@import "../features/not-found/not-found.css";
+@import "./visual-language.css";
+@import "./motion.css";
+@import "./neon-edges.css";
+@import "../components/layout/avatar.css";
+@import "./living-edges.css";
+@import "../features/home/home.css";
+@import "../components/ui/tooltip.css";
+@import "../components/ui/cursor.css";
+@import "../components/ui/context-menu.css";
+@import "../components/layout/sidebar-card.css";
+@import "../features/experience/experience.css";
+@import "./backgrounds.css";
+@import "../features/contact/contact.css";
+@import "../theme/light.css";

@@ -234,7 +234,7 @@ function localize(template: string, page: LocalePage, assets: string[]): string 
 
 // A project and an article each have their own address in every language, /<language>/projects/<slug>/ and
 // /<language>/blog/<slug>/, so each can be found, linked to and shown in a link preview on its own.
-// (The site reads the same addresses in the browser; see src/lib/viewPath.ts.)
+// (The site reads the same addresses in the browser; see src/lib/routing/viewPath.ts.)
 
 type ViewKind = "projects" | "blog";
 
@@ -370,7 +370,7 @@ function sitemapEntry(url: string, alternates: Array<{ code: string; url: string
 }
 
 /** The 404 page: the same page as the rest of the site, marked so the app shows its not-found view
- * (see src/lib/notFound.ts). GitHub Pages serves it, with a 404 status, for every address that does
+ * (see src/lib/routing/notFound.ts). GitHub Pages serves it, with a 404 status, for every address that does
  * not exist, at any depth, so it only uses absolute paths. It stays out of search results. */
 export function notFoundHtml(template: string): string {
   const message = "<noscript><h1>404 | Page not found</h1><p><a href=\"/en/\">Home</a></p></noscript>";

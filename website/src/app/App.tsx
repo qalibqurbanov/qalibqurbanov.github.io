@@ -15,7 +15,7 @@ import { usePageSwitch } from "@/hooks/usePage";
 import { useProjectRoute } from "@/hooks/useProjectRoute";
 import { NotFound } from "@/features/not-found/NotFound";
 import { useContent } from "@/i18n/context";
-import { useNotFound } from "@/lib/notFound";
+import { useNotFound } from "@/lib/routing/notFound";
 import type { CSSProperties } from "react";
 import { Suspense, useEffect } from "react";
 
