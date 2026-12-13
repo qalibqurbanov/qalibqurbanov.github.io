@@ -39,6 +39,12 @@ export const projectFacts = {
     repoUrl: "https://github.com/qalibqurbanov/AlwaysOpenTabNext",
     stack: ["JavaScript", "Chrome Extensions API", "Manifest V3", "Service Worker"],
   },
+  "page-element-hider": {
+    slug: "page-element-hider",
+    tags: ["JavaScript", "Browser Extension", "Manifest V3"],
+    repoUrl: "https://github.com/qalibqurbanov/page-element-hider",
+    stack: ["JavaScript", "WebExtensions API", "Manifest V3", "Service Worker"],
+  },
 } satisfies Record<string, Pick<Project, "slug" | "tags" | "repoUrl" | "stack"> & { liveUrl?: string }>;
 
 /** The same for the Crocusoft job. */

@@ -1,6 +1,7 @@
 import { ArrowLeft, ArrowRight, Check, Download, ExternalLink, Link2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
+import { renderEmphasis } from "@/components/ui/emphasis";
 import { GithubIcon } from "@/components/icons/BrandIcons";
 import { CodeDrawIcon } from "@/components/icons/DrawIcons";
 import { Panel } from "@/components/ui/Panel";
@@ -30,7 +31,7 @@ function DetailSection({ label, text }: { label: string; text: string }) {
   return (
     <div className="mt-6 first:mt-0">
       <h2 className="mb-1.5 text-sm font-semibold text-accent">{label}</h2>
-      <p className="text-[0.9375rem] leading-relaxed text-muted">{text}</p>
+      <p className="text-[0.9375rem] leading-relaxed text-muted">{renderEmphasis(text)}</p>
     </div>
   );
 }
