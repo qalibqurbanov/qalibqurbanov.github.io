@@ -1,4 +1,4 @@
-import { ArrowRight, ChevronLeft, ChevronRight, LayoutGrid, List } from "lucide-react";
+import { ChevronLeft, ChevronRight, LayoutGrid, List } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 import { MediaImage } from "@/components/ui/MediaImage";
@@ -8,7 +8,8 @@ import { blogHref } from "@/hooks/useProjectRoute";
 import { useContent } from "@/i18n/context";
 import type { BlogPost, Content } from "@/types/content";
 
-import { PostTags } from "./PostTags";
+import "@/features/projects/project-card.css";
+import "./blog.css";
 
 type View = "list" | "grid";
 
@@ -26,74 +27,80 @@ function readView(): View {
 
 type Labels = Content["ui"]["blogList"];
 
-/** The title in the display face, lit cyan when the card is pointed at. The link covers the whole card. */
-function Title({ post, size }: { post: BlogPost; size: string }) {
-  return (
-    <h3 className={`font-display font-semibold leading-snug tracking-tight text-text transition-colors duration-300 group-hover:text-accent ${size}`}>
-      <a href={blogHref(post.slug)} className="after:absolute after:inset-0 after:content-['']">
-        {post.title}
-      </a>
-    </h3>
-  );
-}
-
-/** The foot of the card: "Read article" in small mono capitals on a hairline, and a round arrow that fills with cyan and turns to point
- * up and out when the card is pointed at. Pinned to the bottom, so cards side by side line up. */
-function ReadMore({ label }: { label: string }) {
-  return (
-    <div className="mt-auto flex items-center justify-between gap-3 line-accent border-t pt-3">
-      <span className="font-mono text-[0.6875rem] uppercase tracking-[0.16em] text-muted transition-colors duration-300 group-hover:text-accent">{label}</span>
-      <span
-        aria-hidden="true"
-        className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[color-mix(in_srgb,var(--color-accent)_45%,transparent)] text-accent transition-[background-color,border-color,color,box-shadow] duration-300 group-hover:border-accent group-hover:bg-accent group-hover:text-on-accent group-hover:shadow-[0_0_14px_-2px_var(--color-accent)]"
-      >
-        <ArrowRight size={13} className="transition-transform duration-300 group-hover:-rotate-45" />
-      </span>
-    </div>
-  );
-}
-
-/** The cover, edge to edge in the card, with the tags laid over its corner on frosted glass, drifting a little closer when the card is
- * pointed at. The zoom is on the picture's own box inside a clipping frame, so it eases in and out and never spills over the card's edge.
- * A card without a cover shows its tags over the title instead (see `CardBody`). */
+/** The cover as a framed picture, drifting a little closer when the article is pointed at. The zoom is on the picture's own box inside a
+ * clipping frame, so it eases in and out and never spills over the frame's edge. */
 function Cover({ post, frame, fill = "" }: { post: BlogPost; frame: string; fill?: string }) {
   if (!post.cover) return null;
   return (
-    <span className={`relative block overflow-hidden ${frame}`}>
+    <span className={`relative block overflow-hidden rounded-lg border border-border transition-colors duration-300 group-hover:border-accent ${frame}`}>
       <MediaImage
         src={post.cover.src}
         alt=""
         frame="h-full w-full transition-transform duration-700 ease-out group-hover:scale-[1.05]"
         className={`h-full w-full object-cover ${fill}`}
       />
-      {/* A soft shade at the bottom of the picture, so it melts into the card. */}
-      <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-surface/70 to-transparent" />
-      <PostTags tags={post.tags} glass className="absolute left-2.5 top-2.5" />
     </span>
   );
 }
 
-function CardBody({ post, t, size, clamp }: { post: BlogPost; t: Labels; size: string; clamp: string }) {
+/** The words of a card, set like a project's: the tags, then the name and the excerpt. */
+function CardBody({ post, t, size, clamp, tile = false }: { post: BlogPost; t: Labels; size: string; clamp: string; tile?: boolean }) {
+  const href = blogHref(post.slug);
   return (
-    <div className="flex min-w-0 flex-1 flex-col gap-2 p-4">
-      {!post.cover && <PostTags tags={post.tags} />}
-      <Title post={post} size={size} />
-      <p className={`text-[0.8125rem] leading-relaxed text-muted ${clamp}`}>{post.excerpt}</p>
-      <ReadMore label={t.readArticle} />
+    <div className="flex min-w-0 flex-1 flex-col">
+      <div className="flex flex-wrap items-center gap-2">
+        {post.tags?.map((tag) => (
+          <span key={tag} className="pc-kind rounded-full border border-border px-2.5 py-0.5 font-mono text-[11px] text-muted">
+            {tag}
+          </span>
+        ))}
+        {tile && (
+          <span className="ml-auto">
+            <GoArrow post={post} label={t.readArticle} />
+          </span>
+        )}
+      </div>
+      {/* in a row the arrow ends the name's line, so the excerpt under it has the whole width; a tile is too narrow for that and
+          has it on the tags' line */}
+      <div className="mt-3 flex items-center gap-3">
+        <h3 className={`pc-name min-w-0 flex-1 font-display font-bold leading-tight ${size}`}>
+          <span className="pc-star font-normal text-accent-2" aria-hidden="true">
+            ✦
+          </span>
+          <a href={href}>{post.title}</a>
+        </h3>
+        {!tile && <GoArrow post={post} label={t.readArticle} />}
+      </div>
+      <p className="pc-about mt-2 text-[0.8125rem] leading-normal text-muted">
+        <span className="pc-line" aria-hidden="true" />
+        <span className={`pc-about-text ${clamp}`}>{post.excerpt}</span>
+      </p>
     </div>
   );
 }
 
-/** The card frame. Its cyan-to-magenta edge (`.panel::before`) is lifted above the cover, which would otherwise hide it along the picture. */
-const CARD = "panel group relative flex h-full flex-col overflow-hidden before:z-10";
+/** The "read" arrow: a thin line and its head, which stretches and takes the accent with the rest of the article. It sits above the
+ * card's own link, so it can show its name; the title is the link the keyboard lands on. */
+function GoArrow({ post, label }: { post: BlogPost; label: string }) {
+  return <a href={blogHref(post.slug)} tabIndex={-1} aria-hidden="true" title={label} className="post-go" />;
+}
+
+/** No box round an article, the same as a project. The whole of it is a link: a sheet of its own over the words, not the title's
+ * stretched, because the title slides on hover and would take the stretched link with it. */
+const CARD = "pc-project pc-post group flex h-full flex-col gap-4";
+
+function CardLink({ post }: { post: BlogPost }) {
+  return <a href={blogHref(post.slug)} tabIndex={-1} aria-hidden="true" className="absolute inset-0 z-[1]" />;
+}
 
 /** One article as a row: the cover down the left side, the words beside it. */
 function ListCard({ post, t }: { post: BlogPost; t: Labels }) {
   return (
-    <article className={`${CARD} sm:flex-row`}>
+    <article className={`${CARD} sm:flex-row sm:gap-5`}>
       {/* On wider screens the picture fills the row from top to bottom, whatever its own shape, so every row is as tall as its words. */}
-      <Cover post={post} frame="aspect-[2/1] w-full shrink-0 sm:aspect-auto sm:w-52" fill="sm:absolute sm:inset-0" />
-      <CardBody post={post} t={t} size="text-[1.0625rem]" clamp="line-clamp-2" />
+      <Cover post={post} frame="aspect-[2/1] w-full shrink-0 sm:aspect-auto sm:min-h-28 sm:w-52" fill="sm:absolute sm:inset-0" />
+      <CardBody post={post} t={t} size="text-xl" clamp="line-clamp-2" />
+      <CardLink post={post} />
     </article>
   );
 }
@@ -103,7 +110,8 @@ function GridCard({ post, t }: { post: BlogPost; t: Labels }) {
   return (
     <article className={CARD}>
       <Cover post={post} frame="aspect-[16/9] w-full shrink-0" />
-      <CardBody post={post} t={t} size="text-base" clamp="line-clamp-3" />
+      <CardBody post={post} t={t} size="text-lg" clamp="line-clamp-3" tile />
+      <CardLink post={post} />
     </article>
   );
 }
@@ -218,7 +226,7 @@ export function Blog() {
         </div>
       </Reveal>
 
-      <ol key={`${view}-${current}-${active ?? ""}`} className={view === "grid" ? "grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3" : "space-y-3"}>
+      <ol key={`${view}-${current}-${active ?? ""}`} className={view === "grid" ? "grid grid-cols-1 gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-3" : "space-y-10"}>
         {shown.map((post, index) => (
           <li key={post.slug}>
             <Reveal delayMs={index * 60} className="h-full">

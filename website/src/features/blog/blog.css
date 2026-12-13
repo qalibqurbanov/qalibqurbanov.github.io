@@ -1,0 +1,55 @@
+/* The "read" arrow of an article in the Blog list: a thin line and its head, in the manner of the short line before the excerpt.
+   An article is one link as a whole, so the arrow answers when any of it is pointed at. */
+.post-go {
+  position: relative;
+  z-index: 2;
+  flex: none;
+  width: 2.75rem;
+  height: 2rem;
+  /* taller than the name's line for the pointer, without making the line taller */
+  margin-block: -0.25rem;
+  color: var(--color-muted);
+  transition: color 0.3s ease;
+}
+
+/* the line and the head are both held at the right end, so the arrow stretches back and never pushes past the card */
+.post-go::before,
+.post-go::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+}
+
+.post-go::before {
+  right: 0;
+  width: 1.25rem;
+  height: 1px;
+  margin-top: -0.5px;
+  background: currentColor;
+  transition: width 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.post-go::after {
+  right: 0.5px;
+  width: 0.4rem;
+  height: 0.4rem;
+  border-top: 1px solid currentColor;
+  border-right: 1px solid currentColor;
+  translate: 0 -50%;
+  rotate: 45deg;
+}
+
+.pc-post:is(:hover, :focus-within) .post-go {
+  color: var(--color-accent);
+}
+
+.pc-post:is(:hover, :focus-within) .post-go::before {
+  width: 2.5rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .post-go,
+  .post-go::before {
+    transition: none;
+  }
+}
