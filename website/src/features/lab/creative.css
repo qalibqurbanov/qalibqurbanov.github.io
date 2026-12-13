@@ -1,0 +1,214 @@
+/* ---- Design lab 2, the creative set (dev only, /test12345). ---- */
+
+/* Panels on top of each other in one cell, so nothing jumps when the choice changes. */
+.cr-stack {
+  display: grid;
+}
+.cr-stack > * {
+  grid-area: 1 / 1;
+  transition:
+    opacity 0.35s ease,
+    transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.cr-stack > [data-on="false"] {
+  opacity: 0;
+  transform: translateY(8px);
+  pointer-events: none;
+  visibility: hidden;
+  transition:
+    opacity 0.35s ease,
+    transform 0.45s ease,
+    visibility 0s linear 0.35s;
+}
+
+/* Constellation: the stars twinkle, the chosen one glows. */
+@keyframes cr-twinkle {
+  50% {
+    opacity: 0.25;
+  }
+}
+.cr-twinkle {
+  animation: cr-twinkle 3s ease-in-out infinite;
+  animation-delay: var(--d, 0s);
+}
+.cr-node[aria-pressed="true"] {
+  box-shadow:
+    0 0 0 4px color-mix(in srgb, var(--color-accent) 25%, transparent),
+    0 0 22px var(--color-accent);
+}
+
+/* Radar: a beam that sweeps round. */
+@keyframes cr-sweep {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.cr-beam {
+  background: conic-gradient(from 0deg, transparent 0 280deg, color-mix(in srgb, var(--color-accent) 45%, transparent) 360deg);
+  animation: cr-sweep 4s linear infinite;
+}
+
+/* Pipeline: the line between the stages keeps flowing. */
+@keyframes cr-flow {
+  to {
+    background-position: 24px 0;
+  }
+}
+.cr-flow {
+  background: repeating-linear-gradient(90deg, var(--color-accent) 0 8px, transparent 8px 12px);
+  animation: cr-flow 1.2s linear infinite;
+  opacity: 0.6;
+}
+
+/* HUD: corner brackets that close in, and a scan line. */
+.cr-corner {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  border-color: var(--color-accent);
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.group:hover .cr-tl {
+  transform: translate(5px, 5px);
+}
+.group:hover .cr-tr {
+  transform: translate(-5px, 5px);
+}
+.group:hover .cr-bl {
+  transform: translate(5px, -5px);
+}
+.group:hover .cr-br {
+  transform: translate(-5px, -5px);
+}
+@keyframes cr-scan {
+  from {
+    top: -2%;
+  }
+  to {
+    top: 100%;
+  }
+}
+.cr-scan {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--color-accent), transparent);
+  opacity: 0;
+}
+.group:hover .cr-scan {
+  opacity: 0.8;
+  animation: cr-scan 2.2s linear infinite;
+}
+
+/* Flashlight: a bright copy of the text shows only around the pointer. */
+.cr-lit {
+  -webkit-mask-image: radial-gradient(150px circle at var(--mx, -200px) var(--my, -200px), #000 30%, transparent 100%);
+  mask-image: radial-gradient(150px circle at var(--mx, -200px) var(--my, -200px), #000 30%, transparent 100%);
+}
+
+/* Cube: four faces turning on a vertical axis, as wide as the card (cqw). */
+.cr-scene {
+  container-type: inline-size;
+  perspective: 1100px;
+}
+.cr-cube {
+  position: relative;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.cr-face {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  backface-visibility: hidden;
+}
+
+/* Sheets: each sits a step behind the one before it. */
+.cr-sheet {
+  position: absolute;
+  inset: 0;
+  transform: translate(calc(var(--p) * 10px), calc(var(--p) * 12px)) scale(calc(1 - var(--p) * 0.03));
+  z-index: calc(10 - var(--p));
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.cr-sheet:first-child:hover {
+  --lift: 1;
+}
+
+/* Kanban: the ticket lifts and tips a little. */
+.cr-ticket {
+  transition:
+    transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.3s ease,
+    box-shadow 0.3s ease;
+}
+.cr-ticket:hover {
+  transform: translateY(-4px) rotate(-0.8deg);
+  border-color: var(--color-accent);
+  box-shadow: 0 14px 30px -18px color-mix(in srgb, var(--color-accent) 60%, transparent);
+}
+
+/* Player: the bars of the wave move only while it plays. */
+@keyframes cr-wave {
+  50% {
+    transform: scaleY(0.3);
+  }
+}
+.cr-wave > span {
+  flex: 1;
+  border-radius: 2px;
+  background: linear-gradient(var(--color-accent), var(--color-accent-2));
+  transform-origin: bottom;
+  animation: cr-wave 1s ease-in-out infinite;
+  animation-delay: var(--d);
+  animation-play-state: paused;
+}
+.cr-wave[data-playing="true"] > span {
+  animation-play-state: running;
+}
+
+/* The range slider in the site's own colours. */
+.cr-range {
+  appearance: none;
+  width: 100%;
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--color-accent), var(--color-accent-2));
+}
+.cr-range::-webkit-slider-thumb {
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background: var(--color-bg);
+  border: 2px solid var(--color-accent);
+  box-shadow: 0 0 12px var(--color-accent);
+  cursor: grab;
+}
+.cr-range::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  background: var(--color-bg);
+  border: 2px solid var(--color-accent);
+  cursor: grab;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cr-stack > *,
+  .cr-cube,
+  .cr-sheet,
+  .cr-ticket,
+  .cr-corner {
+    transition: none;
+  }
+  .cr-twinkle,
+  .cr-beam,
+  .cr-flow,
+  .cr-wave > span,
+  .group:hover .cr-scan {
+    animation: none;
+  }
+}

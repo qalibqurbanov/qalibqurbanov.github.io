@@ -51,10 +51,19 @@ const ready = Promise.all([loadContent(initialLocale), window.location.hash || p
 // The opening animation (see index.html) is told when the page is ready, and the page is drawn the moment the opening
 // starts to part, so the site's own entrance plays as the shutter opens.
 const intro = (window as Window & { __intro?: { appReady: () => void; open: Promise<void> } }).__intro;
-// Dev-only design lab at /test123: alternative project cards, drawn with the real content. Never part of the build.
-const lab = import.meta.env.DEV && /^\/test123\/?$/.test(window.location.pathname) ? import("@/features/lab/ProjectCardLab") : null;
+// Dev-only design labs at /test123, /test12345 and /teststeps: alternative project cards, drawn with the real content. Never part of the build.
+// `import.meta.env.DEV` stands right in front of the imports, so the build drops them and the labs' files with them.
+const lab = !import.meta.env.DEV
+  ? null
+  : /^\/test123\/?$/.test(window.location.pathname)
+    ? import("@/features/lab/ProjectCardLab").then((m) => m.ProjectCardLab)
+    : /^\/test12345\/?$/.test(window.location.pathname)
+      ? import("@/features/lab/RefinedCardLab").then((m) => m.RefinedCardLab)
+      : /^\/teststeps\/?$/.test(window.location.pathname)
+        ? import("@/features/lab/StepsLab").then((m) => m.StepsLab)
+        : null;
 void ready.then(async ([initialContent]) => {
-  const Lab = lab ? (await lab).ProjectCardLab : null;
+  const Lab = lab ? await lab : null;
   intro?.appReady();
   await intro?.open;
   createRoot(rootElement).render(

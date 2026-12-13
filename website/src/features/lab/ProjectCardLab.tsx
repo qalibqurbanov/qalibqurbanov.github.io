@@ -33,11 +33,11 @@ export function useBits(project: Project) {
 }
 
 /** The two actions every card needs: the live link (when there is one) and the repository. */
-export function Actions({ project, compact = false }: { project: Project; compact?: boolean }) {
+export function Actions({ project, compact = false, info }: { project: Project; compact?: boolean; info?: ReactNode }) {
   const { ui, download, liveLabel } = useBits(project);
   const btn = `relative z-10 inline-flex items-center gap-1.5 text-xs font-medium ${compact ? "" : "px-3 py-1.5"}`;
   return (
-    <div className="flex flex-wrap gap-2">
+    <div className="flex flex-wrap items-center gap-2">
       {project.liveUrl && (
         <a href={project.liveUrl} target="_blank" rel="noreferrer" className={`${btn} ${compact ? "text-accent hover:underline" : "btn-solid"}`}>
           {download ? <Download size={13} /> : <ExternalLink size={13} />}
@@ -48,6 +48,7 @@ export function Actions({ project, compact = false }: { project: Project; compac
         <GithubIcon size={13} />
         {ui.projectDetail.viewRepo}
       </a>
+      {info}
     </div>
   );
 }
