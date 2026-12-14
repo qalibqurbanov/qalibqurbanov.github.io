@@ -362,3 +362,168 @@
     animation: none;
   }
 }
+
+/* Nothing can be sent for now: the window holds only this, a red pill with the clock in its round end. */
+.send-blocked {
+  display: flex;
+  min-height: 2.875rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.5rem 0.3125rem 0.5rem 1.25rem;
+  border: 1px solid color-mix(in srgb, var(--color-danger) 35%, transparent);
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.5;
+  color: var(--color-danger);
+}
+
+.send-blocked b {
+  font-family: var(--font-mono);
+  font-weight: 700;
+}
+
+.send-blocked i {
+  display: flex;
+  flex: none;
+  width: 2.25rem;
+  height: 2.25rem;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid color-mix(in srgb, var(--color-danger) 45%, transparent);
+  border-radius: 50%;
+}
+
+/* The card that follows a sent message: a starred title, a note after its dash, the round icon of the Contact page. It slides in from the
+   right edge of the screen and back out. */
+.sent-toast {
+  position: fixed;
+  z-index: 61;
+  right: 1.25rem;
+  bottom: 1.25rem;
+  display: flex;
+  width: min(23rem, calc(100% - 2.5rem));
+  align-items: center;
+  gap: 0.875rem;
+  padding: 0.875rem 0.875rem 1rem 1rem;
+  pointer-events: auto;
+  border-radius: 20px !important;
+  box-shadow: 0 18px 50px rgb(0 0 0 / 0.35) !important;
+  animation: toast-in 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.sent-toast[data-leaving] {
+  animation: toast-out 0.45s cubic-bezier(0.5, 0, 0.8, 0.4) both;
+}
+
+@keyframes toast-in {
+  from {
+    translate: calc(100% + 1.5rem) 0;
+  }
+}
+
+@keyframes toast-out {
+  to {
+    translate: calc(100% + 1.5rem) 0;
+  }
+}
+
+.sent-toast-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--color-text);
+}
+
+.sent-toast-title span {
+  color: var(--color-accent-2);
+  font-size: 0.625rem;
+}
+
+.sent-toast-note {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  margin-top: 0.125rem;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: var(--color-muted);
+}
+
+.sent-toast-note i {
+  flex: none;
+  width: 0.9rem;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--color-accent) 60%, var(--color-accent-2));
+  translate: 0 -0.2em;
+}
+
+.sent-toast-close {
+  display: grid;
+  flex: none;
+  width: 2.5rem;
+  height: 2.5rem;
+  cursor: pointer;
+  place-items: center;
+  border: 1px solid color-mix(in srgb, var(--color-accent) 40%, transparent);
+  border-radius: 50%;
+  color: var(--color-accent);
+  transition:
+    background-color 0.3s,
+    color 0.3s;
+}
+
+.sent-toast-close svg {
+  grid-area: 1 / 1;
+  transition: opacity 0.2s;
+}
+
+.sent-toast-x {
+  opacity: 0;
+}
+
+.sent-toast-close:hover,
+.sent-toast-close:focus-visible {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+.sent-toast-close:hover .sent-toast-x,
+.sent-toast-close:focus-visible .sent-toast-x {
+  opacity: 1;
+}
+
+.sent-toast-close:hover .sent-toast-tick,
+.sent-toast-close:focus-visible .sent-toast-tick {
+  opacity: 0;
+}
+
+/* The time it has left, running out along the bottom; pointing at the card holds it. */
+.sent-toast-time {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background: linear-gradient(90deg, var(--color-accent), var(--color-accent-2));
+  transform-origin: left;
+}
+
+.sent-toast:hover .sent-toast-time,
+.sent-toast:focus-within .sent-toast-time {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sent-toast,
+  .sent-toast[data-leaving] {
+    animation: none;
+    transition: none;
+  }
+}

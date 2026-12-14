@@ -71,6 +71,10 @@ export function ViewModal({
           onEscapeKeyDown={(event) => {
             if (document.querySelector(".ctx-menu")) event.preventDefault();
           }}
+          // The "message sent" card can lie over this view; using it does not close the view.
+          onInteractOutside={(event) => {
+            if ((event.target as Element).closest?.(".sent-toast")) event.preventDefault();
+          }}
           onPointerDown={(event) => {
             pressedOutside.current = isBackdrop(event.target);
           }}

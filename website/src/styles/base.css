@@ -257,21 +257,6 @@ html {
   }
 }
 
-/* The tick on the Send button once a message is sent. */
-.sent-tick path {
-  stroke-dasharray: 24;
-  animation: tick-draw 0.3s ease-out both;
-}
-
-@keyframes tick-draw {
-  from {
-    stroke-dashoffset: 24;
-  }
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-
 /* Touch: small controls stay as small as they look, but are hit anywhere within a 44px square. */
 @media (pointer: coarse) {
   .tap {

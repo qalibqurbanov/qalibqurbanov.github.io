@@ -1,9 +1,12 @@
 import { useEffect, useRef } from "react";
 
+import { useTheme } from "@/theme/context";
+
 interface TurnstileOptions {
   sitekey: string;
   appearance: "always" | "execute" | "interaction-only";
   theme: "light" | "dark" | "auto";
+  size: "normal" | "flexible" | "compact";
   callback: (token: string) => void;
   "expired-callback": () => void;
   "error-callback": () => void;
@@ -57,6 +60,7 @@ interface TurnstileProps {
 /** Cloudflare Turnstile, the spam check on the contact form. It stays invisible
  * and only shows something when it cannot tell a visitor from a script. */
 export function Turnstile({ siteKey, onToken, onExpire, onUnavailable, resetKey }: TurnstileProps) {
+  const { theme } = useTheme();
   const hostRef = useRef<HTMLDivElement>(null);
   const idRef = useRef<string | null>(null);
   const handlers = useRef({ onToken, onExpire, onUnavailable });
@@ -74,7 +78,9 @@ export function Turnstile({ siteKey, onToken, onExpire, onUnavailable, resetKey 
         idRef.current = api.render(hostRef.current, {
           sitekey: siteKey,
           appearance: "interaction-only",
-          theme: "dark",
+          theme,
+          // As wide as the form, so it lines up with the fields and the button.
+          size: "flexible",
           callback: (token) => handlers.current.onToken(token),
           "expired-callback": () => handlers.current.onExpire(),
           "error-callback": () => handlers.current.onExpire(),
@@ -88,11 +94,11 @@ export function Turnstile({ siteKey, onToken, onExpire, onUnavailable, resetKey 
       if (idRef.current) window.turnstile?.remove(idRef.current);
       idRef.current = null;
     };
-  }, [siteKey]);
+  }, [siteKey, theme]);
 
   useEffect(() => {
     if (resetKey > 0 && idRef.current) window.turnstile?.reset(idRef.current);
   }, [resetKey]);
 
-  return <div ref={hostRef} className="flex justify-center empty:hidden" />;
+  return <div ref={hostRef} className="w-full empty:hidden" />;
 }

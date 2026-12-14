@@ -1,5 +1,5 @@
 import * as Dialog from "@radix-ui/react-dialog";
-import { Check, CheckCircle2, CircleAlert, Clock, Mail, Paperclip, Quote, Send, X } from "lucide-react";
+import { CircleAlert, Clock, Mail, Paperclip, Quote, Send, X } from "lucide-react";
 import type { DragEvent, FormEvent } from "react";
 import { useEffect, useRef, useState } from "react";
 
@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import { SendDrawIcon } from "@/components/icons/DrawIcons";
 import { Panel } from "@/components/ui/Panel";
 import { FormNote, NOTE_MS } from "./FormNote";
+import { SentToast } from "./SentToast";
 import { ViewModal } from "@/components/ui/ViewModal";
 import { useContent, useLocale } from "@/i18n/context";
 import { getLocaleMeta } from "@/i18n/locale";
@@ -139,7 +140,28 @@ function formatClock(ms: number, bcp47: string): string {
 /** "23 seconds" or "12 minutes", in the page's language. */
 function formatWait(seconds: number, bcp47: string): string {
   const minutes = seconds >= 60;
-  return new Intl.NumberFormat(bcp47, { style: "unit", unit: minutes ? "minute" : "second", unitDisplay: "long" }).format(minutes ? Math.ceil(seconds / 60) : seconds);
+  const count = minutes ? Math.ceil(seconds / 60) : seconds;
+  // Chrome has no Azerbaijani words for units (it answers in the computer's own language), and the Russian sentences need
+  // the form used after "wait", so both are written here.
+  if (bcp47.startsWith("az")) return `${count} ${minutes ? "dəqiqə" : "saniyə"}`;
+  if (bcp47.startsWith("ru")) {
+    const form = new Intl.PluralRules("ru").select(count);
+    const [one, few, many] = minutes ? ["минуту", "минуты", "минут"] : ["секунду", "секунды", "секунд"];
+    return `${count} ${form === "one" ? one : form === "few" ? few : many}`;
+  }
+  return new Intl.NumberFormat(bcp47, { style: "unit", unit: minutes ? "minute" : "second", unitDisplay: "long" }).format(count);
+}
+
+/** Asks the mail Cloudflare Worker how much of this internet connection's hour is used. A service that cannot say gives null. */
+async function askUsage(endpoint: string): Promise<{ count: number; wait: number } | null> {
+  try {
+    const response = await fetch(endpoint, { headers: { Accept: "application/json" }, cache: "no-store" });
+    const reply: unknown = response.ok ? await response.json() : null;
+    if (typeof reply === "object" && reply !== null && "count" in reply && "wait" in reply && typeof reply.count === "number" && typeof reply.wait === "number") return { count: reply.count, wait: reply.wait };
+  } catch {
+    // Offline or no answer: the send itself will say.
+  }
+  return null;
 }
 
 /** Posts the message to one service. */
@@ -177,10 +199,6 @@ async function deliver(
   }
 }
 
-/** What the Send button shows once the message is sent: a tick that pops in and draws itself (see .sent-tick). */
-function SentTick({ label }: { label: string }) {
-  return <Check size={20} strokeWidth={3} role="img" aria-label={label} className="sent-tick" />;
-}
 
 /** The quote's remove button icon: a closing quotation mark whose two strokes, when pointed at, swing and stretch
  * into the two arms of an X (the shapes are set in .qx-left and .qx-right, so CSS can move between them). */
@@ -196,7 +214,7 @@ function QuoteToX() {
 type Field = "name" | "email" | "message";
 
 
-type Status = "idle" | "sending" | "sent" | "mail" | "error" | "limited" | "tooMany";
+type Status = "idle" | "sending" | "error" | "limited" | "tooMany";
 
 const FIELD =
   "w-full rounded-md border border-border bg-surface-2 px-3 py-1.5 font-sans text-sm text-text placeholder:text-muted/60 outline-none transition focus:border-accent selectable";
@@ -234,6 +252,10 @@ export function ContactModal() {
   const [checkRound, setCheckRound] = useState(0);
   // When this browser sent its messages within the last hour: the counter under the Send button.
   const [sentTimes, setSentTimes] = useState<number[]>([]);
+  // The same count as the mail service has it for this internet connection, asked when the window opens.
+  const [serverCount, setServerCount] = useState(0);
+  // The present moment, refreshed every second while the window is open.
+  const [now, setNow] = useState(() => Date.now());
 
   // Text quoted from the page (selected text, then "Quote in a message"): shown above the message field and sent with it.
   const [quote, setQuote] = useState("");
@@ -269,6 +291,22 @@ export function ContactModal() {
       setInvalid([]);
       setSentNotice(null);
       setSentTimes(recentSends(Date.now()));
+      setNow(Date.now());
+      setServerCount(0);
+      if (ENDPOINT) {
+        void askUsage(ENDPOINT).then((usage) => {
+          if (!usage) return;
+          setServerCount(usage.count);
+          if (usage.wait > 0) {
+            startWait(usage.wait * 1000, "server");
+            setRound((count) => count + 1);
+            setStatus("limited");
+          } else if (readWait()?.kind === "server") {
+            clearWait();
+            setStatus("idle");
+          }
+        });
+      }
       checkToken.current = null;
       setCheck(checked ? "pending" : "ready");
       openedAt.current = Date.now();
@@ -280,7 +318,10 @@ export function ContactModal() {
 
   useEffect(() => {
     if (!open) return;
-    const id = window.setInterval(() => setSentTimes(recentSends(Date.now())), 15_000);
+    const id = window.setInterval(() => {
+      setNow(Date.now());
+      setSentTimes(recentSends(Date.now()));
+    }, 1000);
     return () => window.clearInterval(id);
   }, [open]);
 
@@ -322,8 +363,7 @@ export function ContactModal() {
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    // Already sent (the tick is showing): a second press does nothing.
-    if (status === "sending" || status === "sent" || status === "mail") return;
+    if (status === "sending") return;
     const formElement = event.currentTarget;
     const form = new FormData(formElement);
     // Honeypot: real users never see or fill this field.
@@ -365,9 +405,9 @@ export function ContactModal() {
       const body = `${withQuote}\n\n— ${name} <${email}>`;
       const clipped = body.length > MAILTO_BODY_MAX ? `${body.slice(0, MAILTO_BODY_MAX)}…` : body;
       rememberSend(now);
-      setSentTimes(recentSends(now));
       setSentNotice({ id: now, title: t.mailTitle, body: format(t.mailBody, { email: profile.email }) });
-      setStatus("mail");
+      setStatus("idle");
+      setOpen(false);
       window.location.href = `mailto:${profile.email}?subject=${encodeURIComponent(`Portfolio - ${name} sent you a message`)}&body=${encodeURIComponent(clipped)}`;
       return;
     }
@@ -379,12 +419,12 @@ export function ContactModal() {
     if (outcome === "failed" && FALLBACK_ENDPOINT) ({ outcome, retryAfter } = await deliver(FALLBACK_ENDPOINT, ACCESS_KEY, fields, [], null));
     if (outcome === "ok") {
       rememberSend(Date.now());
-      setSentTimes(recentSends(Date.now()));
       setSentNotice({ id: Date.now(), title: t.successTitle, body: t.successBody });
+      setOpen(false);
     }
     // With no time from the mail service there is no countdown to show, so the notice just says so.
     if (outcome === "limited" && retryAfter) startWait(retryAfter * 1000, "server");
-    setStatus(outcome === "ok" ? "sent" : outcome === "limited" ? (retryAfter ? "limited" : "tooMany") : "error");
+    setStatus(outcome === "ok" ? "idle" : outcome === "limited" ? (retryAfter ? "limited" : "tooMany") : "error");
     if (outcome !== "ok" && checked) {
       // A token works once: ask for a new one before the next try.
       checkToken.current = null;
@@ -393,7 +433,6 @@ export function ContactModal() {
     }
   }
 
-  const done = status === "sent" || status === "mail";
   const bcp47 = getLocaleMeta(locale).bcp47;
   const waitTemplate = { fast: t.waitFast, pause: t.waitPause, limit: t.waitLimit, server: t.waitServer }[waitKind];
   const waitText =
@@ -405,6 +444,21 @@ export function ContactModal() {
           count: String(waitKind === "server" ? SERVER_LIMIT : MAX_PER_WINDOW),
         })
       : null;
+  // When a message cannot be sent now (the hour's messages are used up, in this browser or on this internet connection, or the last one
+  // went less than the pause ago) there is nothing to write: the window says only that and when it ends, in red. The form stays behind it, hidden.
+  const pauseEnds = sentTimes.length > 0 ? Math.max(...sentTimes) + MIN_GAP_MS : 0;
+  const usedUp = (clock: number) => format(t.sentAll, { count: String(MAX_PER_WINDOW), clock: formatClock(clock, bcp47) });
+  const blocked =
+    sentTimes.length >= MAX_PER_WINDOW
+      ? usedUp([...sentTimes].sort((a, b) => a - b)[sentTimes.length - MAX_PER_WINDOW] + WINDOW_MS)
+      : status === "limited" && (waitKind === "limit" || waitKind === "server")
+        ? usedUp(waitEndsAt)
+        : status === "tooMany"
+          ? format(t.tooMany, { count: String(SERVER_LIMIT) })
+          : pauseEnds > now
+            ? format(t.waitPause, { seconds: String(MIN_GAP_MS / 1000), time: formatWait(Math.ceil((pauseEnds - now) / 1000), bcp47), clock: formatClock(pauseEnds, bcp47) })
+            : null;
+  const used = Math.min(MAX_PER_WINDOW, Math.max(sentTimes.length, serverCount));
   // A short line right under a field that failed the check; it goes away as soon as the visitor types in that field.
   const hint = (field: Field) => {
     const problem = invalid.includes(field) ? problems.find((p) => p.field === field) : undefined;
@@ -419,7 +473,8 @@ export function ContactModal() {
 
   return (
     <>
-    <ViewModal open={open} widthClass="max-w-2xl" onClose={() => setOpen(false)}>
+    {sentNotice && <SentToast key={sentNotice.id} title={sentNotice.title} body={sentNotice.body} onClose={() => setSentNotice(null)} />}
+    <ViewModal open={open} widthClass={blocked ? "max-w-fit" : "max-w-2xl"} onClose={() => setOpen(false)}>
       {(close) => (
       <Panel
         title={t.title}
@@ -430,19 +485,26 @@ export function ContactModal() {
         onClose={close}
       >
         <div className="custom-scrollbar min-h-0 flex-1 overflow-y-auto p-4">
+          <Dialog.Title className="sr-only">{t.title}</Dialog.Title>
+          {blocked && (
+            <p role="status" className="send-blocked notice-in">
+              <span>{blocked.split(/(\d{1,2}:\d{2}(?:\s?[AP]M)?)/).map((part, index) => (index % 2 ? <b key={index}>{part}</b> : part))}</span>
+              <i>
+                <Clock size={14} aria-hidden="true" />
+              </i>
+            </p>
+          )}
           <form
+            hidden={blocked !== null}
             noValidate
             onSubmit={handleSubmit}
             onInput={(event) => {
               const field = (event.target as HTMLInputElement).name;
               setInvalid((list) => list.filter((name) => name !== field));
             }}
-            className="flex flex-col gap-3"
+            className={blocked ? undefined : "flex flex-col gap-3"}
           >
             <div>
-              <Dialog.Title className="sr-only">
-                {t.title}
-              </Dialog.Title>
               <Dialog.Description className="mt-1 text-sm text-muted">
                 <span className="mr-2 text-[0.8125rem] text-accent-2" aria-hidden="true">
                   ✦
@@ -454,19 +516,13 @@ export function ContactModal() {
                   —
                 </span>
                 <span>
-                  {format(sentTimes.length > 0 ? t.limitsSent : t.limits, {
+                  {format(used > 0 ? t.limitsSent : t.limits, {
                     count: String(MAX_PER_WINDOW),
-                    sent: String(sentTimes.length),
-                    left: String(Math.max(0, MAX_PER_WINDOW - sentTimes.length)),
+                    sent: String(used),
+                    left: String(MAX_PER_WINDOW - used),
                     seconds: String(MIN_GAP_MS / 1000),
                     chars: String(MESSAGE_MAX),
                   })}
-                  {sentTimes.length >= MAX_PER_WINDOW && (
-                    <span className="text-accent">
-                      {" "}
-                      {format(t.sentAll, { count: String(MAX_PER_WINDOW), clock: formatClock([...sentTimes].sort((a, b) => a - b)[sentTimes.length - MAX_PER_WINDOW] + WINDOW_MS, bcp47) })}
-                    </span>
-                  )}
                 </span>
               </p>
             </div>
@@ -474,10 +530,7 @@ export function ContactModal() {
             {/* The name and the address side by side (one under the other on a phone). */}
             <div className="grid gap-4 sm:grid-cols-2">
               <label className="flex min-w-0 flex-col gap-1 text-xs text-muted">
-                <span className="flex items-center justify-between gap-2">
-                  {t.nameLabel}
-                  {hint("name")}
-                </span>
+                {t.nameLabel}
                 <input
                   name="name"
                   placeholder={t.namePlaceholder}
@@ -487,12 +540,10 @@ export function ContactModal() {
                   aria-invalid={invalid.includes("name")}
                   className={fieldClass("name")}
                 />
+                {hint("name")}
               </label>
               <label className="flex min-w-0 flex-col gap-1 text-xs text-muted">
-                <span className="flex items-center justify-between gap-2">
-                  {t.emailLabel}
-                  {hint("email")}
-                </span>
+                {t.emailLabel}
                 <input
                   name="email"
                   placeholder={t.emailPlaceholder}
@@ -503,14 +554,12 @@ export function ContactModal() {
                   aria-invalid={invalid.includes("email")}
                   className={fieldClass("email")}
                 />
+                {hint("email")}
               </label>
             </div>
             {/* Tied to the text box by id: without it the label would belong to the first control inside it, the quote's remove button, and pointing at or clicking anywhere on the field would act on that button. */}
             <label htmlFor="contact-message" className="flex flex-col gap-1 text-xs text-muted">
-              <span className="flex items-center justify-between gap-2">
-                {t.messageLabel}
-                {hint("message")}
-              </span>
+              {t.messageLabel}
               {/* With a quote, the field's frame holds both: the quote at the top, as in a mail reply, and the
                   visitor's own text under it. The frame takes the field's border, focus colour and error edge. */}
               <div className={quote ? `quote-field ${invalid.includes("message") ? "border-danger!" : ""}` : "contents"}>
@@ -529,7 +578,6 @@ export function ContactModal() {
                       <button
                         type="button"
                         aria-label={t.removeQuote}
-                        title={t.removeQuote}
                         onClick={(event) => {
                           // Inside the label: keep the click from also landing on the text field.
                           event.preventDefault();
@@ -567,6 +615,7 @@ export function ContactModal() {
                   }
                 />
               </div>
+              {hint("message")}
             </label>
             {canAttach && (
               <div className="flex flex-col gap-1 text-xs text-muted">
@@ -670,18 +719,13 @@ export function ContactModal() {
 
             <button
               type="submit"
-              disabled={status === "sending" || done || check === "pending"}
-              className={`inline-flex min-h-10 items-center justify-center gap-2 rounded-md bg-accent px-5 py-2 text-sm font-medium text-on-accent transition hover:brightness-110 disabled:opacity-60 ${done ? "disabled:opacity-100" : ""}`}
+              disabled={status === "sending" || check === "pending"}
+              className={`inline-flex min-h-10 items-center justify-center gap-2 rounded-md bg-accent px-5 py-2 text-sm font-medium text-on-accent transition hover:brightness-110 disabled:opacity-60`}
             >
-              {!done && (canSend ? <Send size={14} /> : <Mail size={14} />)}
-              {status === "sending" ? t.sending : done ? <SentTick label={t.successTitle} /> : canSend ? t.send : t.mailSend}
+              {canSend ? <Send size={14} /> : <Mail size={14} />}
+              {status === "sending" ? t.sending : canSend ? t.send : t.mailSend}
             </button>
-            {done && sentNotice ? (
-              <FormNote key={`sent-${sentNotice.id}`} tone="success" icon={<CheckCircle2 size={14} />}>
-                <p className="font-semibold">{sentNotice.title}</p>
-                <p className="mt-0.5 text-muted">{sentNotice.body}</p>
-              </FormNote>
-            ) : status === "error" ? (
+            {status === "error" ? (
               <FormNote key={`error-${round}`} tone="danger" icon={<CircleAlert size={14} />} lifeMs={NOTE_MS} onClose={() => setStatus("idle")}>
                 {t.error}{" "}
                 <a href={`mailto:${profile.email}`} className="underline underline-offset-2 hover:text-accent">
