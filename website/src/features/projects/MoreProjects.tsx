@@ -19,7 +19,7 @@ export function MoreProjects() {
         <GithubIcon size={16} />
         <span className="min-w-0 flex-1">
           <span className="font-medium text-text group-hover:text-accent">{ui.projectList.moreTitle}</span>
-          <span className="ml-3 hidden sm:inline">{ui.projectList.moreBody}</span>
+          <span className="block sm:ml-3 sm:inline">{ui.projectList.moreBody}</span>
         </span>
         <span className="inline-flex shrink-0 items-center gap-1 text-xs">
           {ui.projectList.moreCta}

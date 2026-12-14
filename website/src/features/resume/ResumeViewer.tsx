@@ -86,17 +86,17 @@ export function ResumeViewer({ onBack }: ResumeViewerProps) {
           {pages}
         </span>
       )}
-      <a href={profile.resumeUrl} download className={`${PILL_BLUE} h-[1.625rem]!`} aria-label={t.download} title={t.download}>
+      <a href={profile.resumeUrl} download className={`${PILL_BLUE} h-[1.625rem]!`} aria-label={t.download}>
         <DownloadDrawIcon />
-        <span className="hidden md:inline">{t.download}</span>
+        <span>{t.download}</span>
       </a>
-      <button type="button" onClick={() => print()} disabled={pages === 0} className={`${PILL_PURPLE} h-[1.625rem]! pointer-coarse:hidden! max-lg:hidden! disabled:cursor-default disabled:opacity-40`} aria-label={t.print} title={t.print}>
+      <button type="button" onClick={() => print()} disabled={pages === 0} className={`${PILL_PURPLE} h-[1.625rem]! disabled:cursor-default disabled:opacity-40`} aria-label={t.print}>
         <PrintDrawIcon />
-        <span className="hidden md:inline">{t.print}</span>
+        <span>{t.print}</span>
       </button>
-      <a href={profile.resumeUrl} target="_blank" rel="noopener noreferrer" className={`${PILL_BLUE} h-[1.625rem]!`} aria-label={t.open} title={t.open}>
+      <a href={profile.resumeUrl} target="_blank" rel="noopener noreferrer" className={`${PILL_BLUE} h-[1.625rem]!`} aria-label={t.open}>
         <OpenDrawIcon />
-        <span className="hidden lg:inline">{t.open}</span>
+        <span>{t.open}</span>
       </a>
     </>
   );

@@ -117,7 +117,7 @@ export function Links() {
           >
             <FileText size={22} className="text-accent transition-transform duration-300 group-hover:scale-110" />
             <span className="flex-1 text-xl font-semibold tracking-tight">{ui.labels.resume}</span>
-            <span className="hidden font-mono text-xs text-muted sm:inline">PDF</span>
+            <span className="font-mono text-xs text-muted">PDF</span>
             <ArrowUpRight size={18} className="text-muted transition-all duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-accent" />
           </a>
         </Reveal>

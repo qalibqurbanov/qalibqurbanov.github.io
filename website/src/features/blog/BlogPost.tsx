@@ -68,7 +68,7 @@ function Accordion({ block }: { block: Extract<PostBlock, { type: "accordion" }>
       {/* The bar. A link cannot sit inside a button, so the button fills the bar from behind, and only the links on top
           catch the pointer themselves. */}
       <div
-        className={`post-bar relative flex w-full items-center gap-4 rounded-xl bg-gradient-to-r to-transparent px-4 py-3 transition-colors duration-300 ${open ? "from-accent/[0.08] via-surface-2/20" : "from-surface-2/60 via-surface-2/20 hover:from-surface-2"}`}
+        className={`post-bar relative flex w-full flex-wrap items-center gap-x-4 gap-y-2 rounded-xl bg-gradient-to-r to-transparent px-4 py-3 transition-colors duration-300 ${open ? "from-accent/[0.08] via-surface-2/20" : "from-surface-2/60 via-surface-2/20 hover:from-surface-2"}`}
       >
         <button
           type="button"
@@ -91,17 +91,20 @@ function Accordion({ block }: { block: Extract<PostBlock, { type: "accordion" }>
           />
         )}
         <div className="pointer-events-none relative min-w-0 flex-1">
-          <h2 className="truncate text-base font-semibold leading-snug">{block.title}</h2>
+          <h2 className="text-base font-semibold leading-snug">{block.title}</h2>
           {block.links && block.links.length > 0 && <LinkList links={block.links} className="pointer-events-auto mt-1 w-fit gap-0.5 text-xs" iconSize={12} />}
         </div>
         {block.meta && block.meta.length > 0 && (
           // One box split by thin dividers, like "Full-time | Freelance" on the Contact page.
-          <span className="pointer-events-none relative hidden shrink-0 items-center divide-x divide-accent/25 whitespace-nowrap rounded-full border border-accent/25 text-xs text-accent sm:inline-flex">
-            {block.meta.map((note) => (
-              <span key={note} className="px-3 py-1">
-                {note}
-              </span>
-            ))}
+          // On a phone it takes the line under the title.
+          <span className="pointer-events-none relative shrink-0 max-sm:order-last max-sm:w-full">
+            <span className="inline-flex items-center divide-x divide-accent/25 whitespace-nowrap rounded-full border border-accent/25 text-xs text-accent">
+              {block.meta.map((note) => (
+                <span key={note} className="px-3 py-1">
+                  {note}
+                </span>
+              ))}
+            </span>
           </span>
         )}
         <ChevronDown
@@ -407,17 +410,17 @@ export function BlogPost({ post, onBack }: BlogPostProps) {
                     aria-label={t.backToWriting}
                     className="line-accent grid shrink-0 grid-cols-2 gap-4 border-t bg-surface-2/60 px-5 py-3 text-sm text-muted"
                   >
-                    <a href={blogHref(prev.slug)} className={`${STEP} justify-self-start`} aria-label={`${t.prev}: ${prev.title}`}>
+                    <a href={blogHref(prev.slug)} className={`${STEP} min-w-0 max-w-full justify-self-start`} aria-label={`${t.prev}: ${prev.title}`}>
                       <ArrowLeft size={15} className="shrink-0 transition-transform group-hover:-translate-x-0.5" />
                       <span className="min-w-0">
                         <span className="block text-xs">{t.prev}</span>
-                        <span className="block truncate text-text">{prev.title}</span>
+                        <span className="block text-pretty text-text">{prev.title}</span>
                       </span>
                     </a>
-                    <a href={blogHref(next.slug)} className={`${STEP} justify-self-end text-right`} aria-label={`${t.next}: ${next.title}`}>
+                    <a href={blogHref(next.slug)} className={`${STEP} min-w-0 max-w-full justify-self-end text-right`} aria-label={`${t.next}: ${next.title}`}>
                       <span className="min-w-0">
                         <span className="block text-xs">{t.next}</span>
-                        <span className="block truncate text-text">{next.title}</span>
+                        <span className="block text-pretty text-text">{next.title}</span>
                       </span>
                       <ArrowRight size={15} className="shrink-0 transition-transform group-hover:translate-x-0.5" />
                     </a>

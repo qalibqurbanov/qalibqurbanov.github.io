@@ -1,4 +1,4 @@
-import { ArrowUpRight, ChevronDown, Globe, Infinity, Link2 } from "lucide-react";
+import { ArrowUpRight, ChevronDown, Globe, Infinity, Info, Link2 } from "lucide-react";
 import { Fragment, useId, useState } from "react";
 
 import { renderEmphasis } from "@/components/ui/emphasis";
@@ -31,14 +31,14 @@ function ProjectTip({ id, text }: { id: string; text: string }) {
 function ProjectLink({ link }: { link: ExperienceLink }) {
   const tipId = useId();
   const hasTip = Boolean(link.description);
-  return (
+  const row = (
     <a
       href={link.url}
       target="_blank"
       rel="noreferrer"
       data-tip-rich={hasTip ? "" : undefined}
       aria-describedby={hasTip ? tipId : undefined}
-      className="entry group flex items-center gap-2.5 rounded-md py-1.5 pl-1.5 pr-2.5 transition-colors hover:bg-accent/[0.06]"
+      className="entry group flex min-w-0 flex-1 items-center gap-2.5 rounded-md py-1.5 pl-1.5 pr-2.5 transition-colors hover:bg-accent/[0.06]"
     >
       {link.description && <ProjectTip id={tipId} text={link.description} />}
       {link.logo ? (
@@ -59,6 +59,17 @@ function ProjectLink({ link }: { link: ExperienceLink }) {
       </span>
       <ArrowUpRight size={14} className="shrink-0 text-muted transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-accent" />
     </a>
+  );
+  return (
+    <div className="flex items-center">
+      {row}
+      {link.description && (
+        <button type="button" data-tip-rich="" data-tip-click="" aria-label={link.label} className="hidden size-9 shrink-0 items-center justify-center text-muted pointer-coarse:flex">
+          <Info size={14} aria-hidden="true" />
+          <ProjectTip id={`${tipId}-touch`} text={link.description} />
+        </button>
+      )}
+    </div>
   );
 }
 

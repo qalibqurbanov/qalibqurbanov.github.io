@@ -44,9 +44,9 @@ export function MediaViewer() {
   const saveLabel = isVideo ? ui.contextMenu.saveVideo : ui.contextMenu.saveImage;
 
   const actions = (
-    <button type="button" onClick={() => void saveMedia(media).catch(() => {})} className={`${PILL_BLUE} h-[1.625rem]!`} aria-label={saveLabel} title={saveLabel}>
+    <button type="button" onClick={() => void saveMedia(media).catch(() => {})} className={`${PILL_BLUE} h-[1.625rem]!`} aria-label={saveLabel}>
       <DownloadDrawIcon />
-      <span className="hidden md:inline">{saveLabel}</span>
+      <span>{saveLabel}</span>
     </button>
   );
 
