@@ -87,6 +87,20 @@ async function passedCheck(env, token, ip) {
   }
 }
 
+/** How many messages this IP address has used in its current window, and how many seconds it has to wait (0 when it may send).
+ * Reading this counts nothing: the form asks when it opens. */
+async function usage(env, ip) {
+  if (!env.RATE || !ip) return { count: 0, wait: 0 };
+  try {
+    const now = Math.floor(Date.now() / 1000);
+    const saved = await env.RATE.get(`ip:${ip}`, "json");
+    if (!saved || saved.resetAt <= now) return { count: 0, wait: 0 };
+    return { count: saved.count, wait: saved.count >= LIMIT ? Math.max(1, saved.resetAt - now) : 0 };
+  } catch {
+    return { count: 0, wait: 0 };
+  }
+}
+
 /** Counts this message against the sender's IP address. Returns 0 when it may go ahead, or
  * how many seconds the sender has to wait once the limit is reached.
  * A failing store never blocks a real message. */
@@ -122,12 +136,16 @@ export default {
 
     if (request.method === "OPTIONS") {
       const headers = {
-        "Access-Control-Allow-Methods": "POST, OPTIONS",
+        "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
         "Access-Control-Allow-Headers": "Content-Type, Accept",
         "Access-Control-Max-Age": "86400",
       };
       if (ALLOWED_ORIGINS.includes(origin)) headers["Access-Control-Allow-Origin"] = origin;
       return new Response(null, { status: 204, headers });
+    }
+    if (request.method === "GET") {
+      if (!ALLOWED_ORIGINS.includes(origin)) return reply({ ok: false, error: "origin" }, 403, origin);
+      return reply({ ok: true, ...(await usage(env, request.headers.get("CF-Connecting-IP") ?? "")) }, 200, origin, { "Cache-Control": "no-store" });
     }
     if (request.method !== "POST") return reply({ ok: false, error: "method" }, 405, origin);
     if (!ALLOWED_ORIGINS.includes(origin)) return reply({ ok: false, error: "origin" }, 403, origin);
