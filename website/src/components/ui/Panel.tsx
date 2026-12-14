@@ -14,7 +14,7 @@ interface PanelProps {
   className?: string;
   /** Shows a close button when given. */
   onClose?: () => void;
-  /** The look of the left menu card: translucent glass with grain, soft drifting colour, and a comet of light round its rim. Used by the dialogs. */
+  /** The look of the left menu card: the same solid surface with its two faint lights, in either theme. Used by the dialogs. */
   glass?: boolean;
   /** Glass only: a small drawn icon in front of the title, in one of the left card's two soft tones (blue for the CV, violet for the message). */
   icon?: ReactNode;
@@ -51,7 +51,7 @@ export function Panel({ title, tabs, footer, children, className = "", onClose, 
       </div>
     </div>
   ) : glass ? (
-    <div className="glass-head-line flex shrink-0 items-center gap-2 py-1.5 pl-3.5 pr-2">
+    <div className="glass-head-line flex shrink-0 flex-wrap items-center gap-2 py-1.5 pl-3.5 pr-2">
       <div className="min-w-0 flex-1">
         <p className="flex min-w-0 items-center gap-2 font-display text-[0.8125rem] font-semibold leading-tight tracking-tight text-text">
           {icon && <span className={`glass-chip ${tone === "violet" ? "tone-violet" : "tone-blue"}`}>{icon}</span>}
@@ -59,10 +59,9 @@ export function Panel({ title, tabs, footer, children, className = "", onClose, 
         </p>
         {meta && <p className={`truncate font-mono text-[0.5625rem] uppercase leading-tight tracking-[0.18em] text-muted ${icon ? "pl-[calc(14px+0.5rem)]" : ""}`}>{meta}</p>}
       </div>
-      <div className="flex shrink-0 items-center gap-2">
-        {actions}
-        {close}
-      </div>
+      {/* On a narrow screen the buttons take a row of their own, with all their words, and the close button stays at the top. */}
+      {actions && <div className="flex shrink-0 flex-wrap items-center gap-2 max-md:order-last max-md:w-full max-md:justify-center">{actions}</div>}
+      {close}
     </div>
   ) : (
     <div className="flex shrink-0 items-center justify-between gap-4 border-b border-border py-2 pl-4 pr-2">
@@ -72,22 +71,10 @@ export function Panel({ title, tabs, footer, children, className = "", onClose, 
   );
 
   return (
-    <div className={glass ? `side-card glass-panel ${className}` : `overflow-hidden rounded-lg border border-border bg-surface ${className}`}>
-      {glass && (
-        <>
-          <span className="card-mesh" aria-hidden="true">
-            <i />
-            <i />
-            <i />
-          </span>
-          <span className="card-rim" data-rim="comet" aria-hidden="true" />
-          <span className="card-rim" data-rim="comet2" aria-hidden="true" />
-        </>
-      )}
+    <div className={glass ? `glass-panel ${className}` : `overflow-hidden rounded-lg border border-border bg-surface ${className}`}>
       {head}
       {children}
       {footer}
-      {glass && <span className="card-grain" aria-hidden="true" />}
     </div>
   );
 }

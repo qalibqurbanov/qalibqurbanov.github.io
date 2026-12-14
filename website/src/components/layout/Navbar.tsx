@@ -1,33 +1,17 @@
-import { Bug, ChevronRight, House } from "lucide-react";
-import type { CSSProperties } from "react";
 import { useEffect, useState } from "react";
 
-import { openContactModal } from "@/components/contact/openContact";
-import { GithubIcon } from "@/components/icons/BrandIcons";
-import { FileDrawIcon, MenuDrawIcon, SendDrawIcon } from "@/components/icons/DrawIcons";
-import { PILL_BLUE, PILL_PURPLE } from "@/components/ui/pill";
-import { SettingsMenu } from "@/components/ui/SettingsMenu";
-import { usePage } from "@/hooks/usePage";
-import { resumeHref } from "@/hooks/useProjectRoute";
-import { useClock } from "@/hooks/useClock";
+import { MenuDrawIcon } from "@/components/icons/DrawIcons";
 import { useContent } from "@/i18n/context";
-import { reportBugUrl, SITE_REPO_URL } from "@/lib/github/githubIssue";
-import { useNotFound } from "@/lib/routing/notFound";
 
-import { PAGE_ICONS, TOOL, useSocialLinks } from "./shared";
+import { MenuCard } from "./Sidebar";
 
-/** The top bar, for phones only: the name, the settings and the menu, and in the open menu the pages and the links
- * about the site. On a desktop the sidebar has all of it, so there is no bar. Its lower edge is a neon line. */
+/** The top bar, for phones only: the name and the menu button. The open menu is the same card as the
+ * desktop's left column, so nothing is missing or extra. On a desktop that column is always there, so there is no bar. Its lower edge is a neon line. */
 export function Navbar() {
   const [open, setOpen] = useState(false);
   // The sheet stays mounted while it plays its exit, so it can sink away as smoothly as it rose.
   const [mounted, setMounted] = useState(false);
-  const { profile, navigation, ui } = useContent();
-  const page = usePage();
-  const notFound = useNotFound();
-  const now = useClock();
-  const links = useSocialLinks();
-  const hasResume = profile.resumeUrl && profile.resumeUrl !== "#";
+  const { profile, ui } = useContent();
 
   useEffect(() => {
     if (open) return;
@@ -75,88 +59,15 @@ export function Navbar() {
       </nav>
 
       {mounted && (
-        <div data-state={open ? "open" : "closed"} className="menu-sheet h-[calc(100dvh-3.5rem)] bg-bg/60 p-3 backdrop-blur-md sm:p-4">
-          {/* The same card as the left menu, for the phone: glass with grain, soft drifting colour and a comet round its rim; the two buttons,
-              the pages with their icons, the social links, and the footer row with the settings. */}
-          <div className="side-card flex h-full flex-col bg-bg! bg-none! px-5 py-5">
-            <span className="card-rim" data-rim="comet" aria-hidden="true" />
-            <span className="card-rim" data-rim="comet2" aria-hidden="true" />
-
-            <div className="custom-scrollbar flex min-h-0 flex-1 flex-col overflow-y-auto">
-              <div className="menu-row grid shrink-0 grid-cols-2 gap-2" style={{ "--i": 0 } as CSSProperties}>
-                {hasResume && (
-                  <a href={resumeHref(page)} onClick={() => setOpen(false)} className={`${PILL_BLUE} h-9!`}>
-                    <FileDrawIcon />
-                    {ui.labels.resume}
-                  </a>
-                )}
-                <button
-                  type="button"
-                  onClick={() => {
-                    setOpen(false);
-                    openContactModal();
-                  }}
-                  className={`${PILL_PURPLE} h-9! ${hasResume ? "" : "col-span-2"}`}
-                >
-                  <SendDrawIcon />
-                  {ui.labels.message}
-                </button>
-              </div>
-
-              <nav aria-label={ui.nav.primary} className="flex flex-1 items-center py-4">
-                <ul className="nav-rail flex w-full flex-col gap-0.5">
-                  {navigation.map((item, index) => {
-                    const on = !notFound && item.href === `#${page}`;
-                    const PageIcon = PAGE_ICONS[item.href] ?? House;
-                    return (
-                      <li key={item.href} className="menu-row" style={{ "--i": index + 1 } as CSSProperties}>
-                        <a
-                          href={item.href}
-                          onClick={() => setOpen(false)}
-                          aria-current={on ? "page" : undefined}
-                          className={`group relative grid h-10 grid-cols-[1rem_1fr] items-center gap-3 rounded-lg pl-3 pr-3 font-display text-base transition-colors duration-300 ${on ? "text-accent" : "text-muted hover:text-accent-2"}`}
-                        >
-                          <span className="nav-bar" aria-hidden="true" />
-                          <span className="nav-ico" aria-hidden="true">
-                            <PageIcon size={16} className="nav-ico-page" />
-                            <ChevronRight size={16} strokeWidth={1.75} className="nav-ico-arrow" />
-                          </span>
-                          <span className={`text-left ${on ? "font-semibold" : "font-medium"}`}>{item.label}</span>
-                        </a>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </nav>
-            </div>
-
-            <div className="menu-row mt-2 flex shrink-0 flex-col gap-2" style={{ "--i": navigation.length + 1 } as CSSProperties}>
-              <ul aria-label={ui.labels.socialMedia} className="flex items-center justify-center gap-5">
-                {links.map(({ label, href, Icon }) => (
-                  <li key={label}>
-                    <a href={href} target="_blank" rel="noreferrer" aria-label={label} title={label} className="inline-flex h-8 w-8 items-center justify-center text-muted transition-colors duration-200 hover:text-accent">
-                      <Icon size={17} />
-                    </a>
-                  </li>
-                ))}
-              </ul>
-              <div className="flex items-center justify-between gap-2 border-t border-border pt-1.5">
-                <p className="truncate text-[0.6875rem] text-muted">
-                  © {now.getFullYear()} {profile.name}
-                </p>
-                <div className="flex shrink-0 items-center">
-                  <a href={reportBugUrl()} target="_blank" rel="noreferrer" aria-label={ui.labels.reportBug} title={ui.labels.reportBug} className={`${TOOL} tool-danger`}>
-                    <Bug size={15} />
-                  </a>
-                  <a href={SITE_REPO_URL} target="_blank" rel="noreferrer" aria-label={ui.labels.viewSource} title={ui.labels.viewSource} className={`${TOOL} tool-green`}>
-                    <GithubIcon size={15} />
-                  </a>
-                  <SettingsMenu up />
-                </div>
-              </div>
-            </div>
-            <span className="card-grain" aria-hidden="true" />
-          </div>
+        <div
+          data-state={open ? "open" : "closed"}
+          className="menu-sheet custom-scrollbar h-[calc(100dvh-3.5rem)] overflow-y-auto bg-bg/60 p-3 backdrop-blur-md sm:p-4"
+          // Going somewhere from the card closes the menu; the settings and the outside links leave it open.
+          onClick={(event) => {
+            if ((event.target as Element).closest("nav a, .sig-face, .sig-write a, .sig-write button")) setOpen(false);
+          }}
+        >
+          <MenuCard />
         </div>
       )}
     </header>

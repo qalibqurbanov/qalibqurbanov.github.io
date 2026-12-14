@@ -1,13 +1,18 @@
 /* ---- The light theme gets the same colour and touches as the dark one ----
    Same two accents, a little deeper so text stays readable on white; the same pools of cyan and magenta in the
    background, the same glows, and the same lit edges, tuned for a pale page: colour is added with tints and soft
-   shadows (not light), and the glass card shows its colours. */
+   shadows (not light), and the menu card shows its colours. */
 
 [data-theme="light"] {
   --color-green: #0a8f64;
 }
 
-/* The page: pale, but with real pools of colour, not a flat wash. */
+/* The page: pale, but with real pools of colour, not a flat wash. The body lets them through: they are drawn behind it, and its own plain
+   colour would cover them. */
+[data-theme="light"] body {
+  background-color: transparent;
+}
+
 [data-theme="light"] body::before {
   background:
     radial-gradient(60% 52% at 90% -4%, color-mix(in srgb, var(--color-accent) 30%, transparent), transparent 72%),
@@ -21,23 +26,6 @@
 [data-theme="light"] body::after {
   filter: invert(1);
   opacity: 0.07;
-}
-
-/* The glass card shows its colours the way it does in the dark theme (a teal glow high on the left, a violet one in the middle, a pink one low
-   down): the dark theme’s glows are faint tints on a dark glass, which would vanish on a white one, so here each is mixed in much stronger. */
-[data-theme="light"] .card-mesh i:nth-child(1) {
-  background: color-mix(in srgb, var(--color-accent) 46%, transparent);
-  opacity: 1;
-}
-
-[data-theme="light"] .card-mesh i:nth-child(2) {
-  background: color-mix(in srgb, #7950d6 55%, var(--color-accent-2) 45%);
-  opacity: 0.55;
-}
-
-[data-theme="light"] .card-mesh i:nth-child(3) {
-  background: color-mix(in srgb, var(--color-accent-2) 44%, transparent);
-  opacity: 1;
 }
 
 [data-theme="light"] .side-card {
@@ -73,14 +61,10 @@
   -webkit-text-stroke-width: 1.6px;
 }
 
-/* The name, the title and the two buttons use deeper versions of the same blue and violet on white, so their letters stay readable on the
-   coloured glass (the dark theme’s soft tones are light colours made for a dark page). */
-[data-theme="light"] .side-card {
+/* The pill buttons use deeper versions of the same blue and violet on white, so they stay readable on the
+   coloured card (the dark theme’s soft tones are light colours made for a dark page). */
+[data-theme="light"] .side-card,
+[data-theme="light"] .glass-panel {
   --soft-blue: color-mix(in srgb, var(--color-accent) 74%, var(--color-text));
   --soft-violet: color-mix(in srgb, #6c32cf 76%, var(--color-text));
-}
-
-[data-theme="light"] .title-tone {
-  --tone-1: color-mix(in srgb, var(--soft-blue) 82%, var(--color-muted));
-  --tone-2: color-mix(in srgb, var(--soft-violet) 82%, var(--color-muted));
 }

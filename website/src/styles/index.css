@@ -15,6 +15,7 @@
 @import "../components/ui/cursor.css";
 @import "../components/ui/context-menu.css";
 @import "../components/layout/sidebar-card.css";
+@import "../components/layout/sidebar.css";
 @import "../features/experience/experience.css";
 @import "./backgrounds.css";
 @import "../features/contact/contact.css";

@@ -146,14 +146,6 @@
   animation: rim-spin 8s linear infinite reverse;
 }
 
-/* A quick lap of light, played once each time the page changes (the element is replaced to play it again). */
-.card-rim[data-rim="pulse"] {
-  background: conic-gradient(from var(--ang), transparent 0 55%, var(--color-accent-2) 80%, #fff 95%, transparent) border-box;
-  filter: drop-shadow(0 0 5px var(--color-accent-2));
-  opacity: 0;
-  animation: rim-lap 1.5s cubic-bezier(0.45, 0, 0.2, 1) 1 both;
-}
-
 @keyframes rim-spin {
   to {
     --ang: 360deg;
@@ -163,23 +155,6 @@
 @keyframes rim-breathe {
   50% {
     opacity: 0.4;
-  }
-}
-
-@keyframes rim-lap {
-  0% {
-    --ang: 0deg;
-    opacity: 0;
-  }
-  12% {
-    opacity: 1;
-  }
-  88% {
-    opacity: 1;
-  }
-  100% {
-    --ang: 360deg;
-    opacity: 0;
   }
 }
 
@@ -372,10 +347,17 @@
   }
 }
 
-/* ---- The dialogs (Panel with `glass`): the card's material, with a quiet hairline under a compact title row and an icon in front of the title. ---- */
+/* ---- The dialogs (Panel with `glass`): the left menu's surface (see sidebar.css), with a quiet hairline under a compact title row and an icon in
+   front of the title. ---- */
 .glass-panel {
-  overflow: hidden;
-  border-radius: 20px;
+  --soft-blue: color-mix(in srgb, var(--color-accent) 70%, var(--color-muted));
+  --soft-violet: color-mix(in srgb, #7950d6 70%, var(--color-muted));
+  isolation: isolate;
+  box-shadow: 0 30px 60px -24px rgb(0 0 0 / 0.7);
+}
+
+[data-theme="light"] .glass-panel {
+  box-shadow: 0 30px 60px -28px rgb(30 30 80 / 0.35);
 }
 
 .glass-head-line {

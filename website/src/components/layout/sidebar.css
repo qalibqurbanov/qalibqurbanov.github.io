@@ -1,0 +1,359 @@
+/* The left menu card (Sidebar.tsx). Every size is a multiple of --u, which follows both the height and the width of the card, so it
+   keeps its proportions from a small laptop to a large screen and nothing ever overlaps. */
+
+/* The surface of the menu card and of the dialogs: the page's own tone, a hairline, and one faint light of each of the two site colours. */
+.sig,
+.glass-panel {
+  --hair: color-mix(in srgb, var(--color-text) 10%, transparent);
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--hair);
+  border-radius: 20px;
+  background:
+    radial-gradient(90% 38% at 50% 0%, color-mix(in srgb, var(--color-accent) 11%, transparent), transparent 70%),
+    radial-gradient(90% 34% at 100% 100%, color-mix(in srgb, var(--color-accent-2) 8%, transparent), transparent 70%),
+    color-mix(in srgb, var(--color-surface) 70%, var(--color-bg));
+}
+
+/* On white the faint lights of the dark theme cannot be seen, so the light theme mixes them in stronger, with violet between the two. */
+[data-theme="light"] .sig,
+[data-theme="light"] .glass-panel {
+  background:
+    radial-gradient(95% 45% at 10% 0%, color-mix(in srgb, var(--color-accent) 26%, transparent), transparent 72%),
+    radial-gradient(85% 42% at 100% 46%, color-mix(in srgb, #7950d6 17%, transparent), transparent 72%),
+    radial-gradient(95% 42% at 20% 100%, color-mix(in srgb, var(--color-accent-2) 19%, transparent), transparent 72%),
+    color-mix(in srgb, var(--color-surface) 70%, var(--color-bg));
+}
+
+.sig {
+  container-type: size;
+  height: 100%;
+}
+
+/* In the phone's menu a short screen scrolls the card instead of cutting it. */
+.menu-sheet .sig {
+  min-height: 520px;
+}
+
+.sig-in {
+  --u: clamp(0.8px, min(0.129cqh, 0.278cqw), 1.45px);
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  align-items: center;
+  padding: calc(34 * var(--u)) calc(28 * var(--u)) calc(8 * var(--u));
+}
+
+.sig a:focus-visible,
+.sig-write button:focus-visible {
+  outline: 1px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+/* ---- Picture, name, title ---- */
+.sig header {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.sig-face {
+  display: block;
+  border-radius: 50%;
+  line-height: 0;
+}
+
+.sig .avatar-photo {
+  width: calc(168 * var(--u));
+  height: calc(168 * var(--u));
+}
+
+.sig-name {
+  width: fit-content;
+  max-width: 100%;
+  margin-top: calc(18 * var(--u));
+  padding-bottom: 2px;
+  font: 700 calc(29 * var(--u)) / 1.15 var(--font-display);
+  letter-spacing: -0.015em;
+}
+
+.sig-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: calc(5 * var(--u));
+  font-size: calc(13 * var(--u));
+  color: var(--color-muted);
+}
+
+/* The line in front of the descriptions on the Contact page, fading from blue into pink. */
+.sig-title::before {
+  content: "";
+  flex: none;
+  width: 1.116rem;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--color-accent), var(--color-accent-2));
+}
+
+/* ---- The message bar: my own face asks for the message. Pointed at, the colour wipes in from the left as on the rows of the Contact page,
+   the round send button fills, and the paper plane turns to point ahead. ---- */
+.sig-write {
+  display: flex;
+  gap: calc(8 * var(--u));
+  width: 100%;
+  height: calc(46 * var(--u));
+  flex: none;
+  margin-bottom: calc(12 * var(--u));
+}
+
+.sig-write button {
+  position: relative;
+  display: flex;
+  overflow: hidden;
+  isolation: isolate;
+  min-width: 0;
+  flex: 1;
+  height: 100%;
+  align-items: center;
+  gap: calc(11 * var(--u));
+  padding: 0 5px;
+  border: 1px solid var(--hair);
+  border-radius: 999px;
+  font: 600 calc(13.5 * var(--u)) var(--font-display);
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.sig-write button::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--color-accent) 20%, transparent), color-mix(in srgb, #7950d6 12%, transparent), transparent);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.55s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.sig-write img {
+  width: calc(36 * var(--u));
+  height: calc(36 * var(--u));
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+/* The small dot on the face. */
+.sig-write button::after {
+  content: "";
+  position: absolute;
+  left: calc(31 * var(--u));
+  bottom: 5px;
+  width: 9px;
+  height: 9px;
+  border: 2px solid var(--color-surface);
+  border-radius: 50%;
+  background: var(--color-accent);
+}
+
+.sig-write button svg {
+  box-sizing: content-box;
+  width: calc(15 * var(--u));
+  height: calc(15 * var(--u));
+  flex: none;
+  margin-left: auto;
+  padding: calc(9 * var(--u));
+  border: 1px solid color-mix(in srgb, var(--color-accent) 40%, transparent);
+  border-radius: 50%;
+  color: var(--color-accent);
+  transition:
+    background-color 0.3s,
+    color 0.3s,
+    rotate 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.sig-write button:hover::before,
+.sig-write button:focus-visible::before {
+  transform: scaleX(1);
+}
+
+.sig-write button:hover svg,
+.sig-write button:focus-visible svg {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  rotate: 45deg;
+}
+
+/* ---- Pages ---- */
+.sig nav {
+  display: flex;
+  width: 100%;
+  min-height: 0;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+}
+
+.sig-list {
+  --row: calc(37 * var(--u));
+  position: relative;
+  width: calc(172 * var(--u));
+}
+
+.sig nav ul {
+  display: flex;
+  flex-direction: column;
+}
+
+.sig nav a {
+  position: relative;
+  display: flex;
+  height: var(--row);
+  align-items: center;
+  gap: calc(14 * var(--u));
+  font: 500 calc(15.5 * var(--u)) var(--font-display);
+  color: var(--color-muted);
+  transition: color 0.3s;
+}
+
+.sig nav a:hover,
+.sig nav a[aria-current] {
+  color: var(--color-text);
+}
+
+.sig nav a[aria-current] {
+  font-weight: 700;
+}
+
+.sig nav i {
+  display: grid;
+  flex: none;
+  place-items: center;
+}
+
+.sig nav i svg {
+  width: calc(16 * var(--u));
+  height: calc(16 * var(--u));
+  transition:
+    color 0.3s,
+    translate 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.sig nav a:hover i svg {
+  translate: 2px 0;
+}
+
+.sig nav a[aria-current] i svg {
+  color: var(--color-accent);
+}
+
+/* The markers: the star in front of a row and a short dash at its end, one row tall, gliding from row to row. The star turns a quarter as
+   it passes each row, so it always comes to rest upright. */
+.sig-mark {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: var(--row);
+  pointer-events: none;
+  translate: 0 calc(var(--at) * var(--row));
+  transition:
+    translate 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.35s;
+}
+
+.sig-mark[data-hidden] {
+  opacity: 0;
+}
+
+.sig-mark em {
+  position: absolute;
+  top: 50%;
+  left: calc(-24 * var(--u));
+  translate: 0 -50%;
+  rotate: calc(var(--at) * 90deg);
+  font-style: normal;
+  font-size: calc(12 * var(--u));
+  line-height: 1;
+  color: var(--color-accent-2);
+  transition: rotate 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* The dash is in the colour of the star beside the open page, and blue on the one that goes to the page pointed at, which has no star. */
+.sig-mark i {
+  position: absolute;
+  top: calc(50% - 1px);
+  right: 0;
+  width: calc(16 * var(--u));
+  height: 2px;
+  background: var(--color-accent-2);
+}
+
+.sig-mark-pointed i {
+  background: var(--color-accent);
+}
+
+/* ---- Under a hairline, one row: the social links at one end, the three tools at the other ---- */
+.sig footer {
+  width: 100%;
+  flex: none;
+}
+
+.sig footer > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: calc(6 * var(--u));
+  border-top: 1px solid var(--hair);
+}
+
+.sig footer ul,
+.sig footer span {
+  display: flex;
+  flex: none;
+}
+
+.sig footer ul {
+  margin-left: -6px;
+}
+
+/* The résumé beside the bar: a circle of the bar's height that fills as the send button does. */
+.sig-resume {
+  display: grid;
+  flex: none;
+  width: calc(46 * var(--u));
+  height: 100%;
+  place-items: center;
+  border: 1px solid var(--hair);
+  border-radius: 50%;
+  color: var(--color-accent);
+  transition:
+    background-color 0.3s,
+    border-color 0.3s,
+    color 0.3s;
+}
+
+.sig-resume svg {
+  width: calc(16 * var(--u));
+  height: calc(16 * var(--u));
+}
+
+.sig-resume:hover,
+.sig-resume:focus-visible {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sig nav *,
+  .sig-mark,
+  .sig footer a,
+  .sig-write button svg,
+  .sig-resume,
+  .sig-write button::before {
+    transition: none;
+  }
+}
