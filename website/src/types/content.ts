@@ -262,7 +262,6 @@ export interface UiStrings {
     notFoundTitle: string;
     notFoundBody: string;
   };
-  backToTop: string;
   resumeView: {
     back: string;
     fallback: string;

@@ -2,7 +2,6 @@ import { OPEN_CONTACT_EVENT } from "@/components/contact/openContact";
 import { OPEN_MEDIA_EVENT } from "@/components/media/openMedia";
 import { Navbar } from "@/components/layout/Navbar";
 import { Sidebar } from "@/components/layout/Sidebar";
-import { BackToTop } from "@/components/ui/BackToTop";
 import { ContextMenu } from "@/components/ui/ContextMenu";
 import { CustomCursor } from "@/components/ui/CustomCursor";
 import { TooltipLayer } from "@/components/ui/TooltipLayer";
@@ -70,7 +69,6 @@ export function App() {
         )}
       </main>
       </div>
-      <BackToTop />
       <Suspense fallback={null}>
         {resumeOpen ? (
           <ResumeViewer onBack={closeProject} />

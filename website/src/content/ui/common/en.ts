@@ -1,6 +1,6 @@
 import type { Content } from "@/types/content";
 
-const uiCommon: Pick<Content["ui"], "labels" | "sections" | "nav" | "backToTop" | "contextMenu"> = {
+const uiCommon: Pick<Content["ui"], "labels" | "sections" | "nav" | "contextMenu"> = {
   labels: {
     email: "Email",
     resume: "Resume",
@@ -43,7 +43,6 @@ const uiCommon: Pick<Content["ui"], "labels" | "sections" | "nav" | "backToTop" 
     menu: "Menu",
     primary: "Sections",
   },
-  backToTop: "Back to top",
   contextMenu: {
     copyPageLink: "Copy page link",
     pageLinkCopied: "Page link copied to clipboard",
