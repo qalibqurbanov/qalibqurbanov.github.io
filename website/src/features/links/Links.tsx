@@ -106,11 +106,7 @@ export function Links() {
   ];
 
   return (
-    <Section id="links" title={ui.links.title}>
-      <Reveal>
-        <h1 className="text-3xl font-semibold leading-snug tracking-tight sm:text-4xl">{ui.links.title}</h1>
-        <p className="mt-3 text-base leading-relaxed text-muted">{ui.links.intro}</p>
-      </Reveal>
+    <Section id="links" title={ui.links.title} headline={ui.links.title} intro={ui.links.intro}>
       {/* The resume comes first and is set larger than the rest, in the same hairline-row style, with
           more room around it: apart from the lists, not boxed off from them. */}
       {hasResume && (
