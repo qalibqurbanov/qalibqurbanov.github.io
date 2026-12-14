@@ -6,7 +6,7 @@ import { Reveal } from "@/components/ui/Reveal";
 import { Section } from "@/components/ui/SectionHeading";
 import { blogHref } from "@/hooks/useProjectRoute";
 import { useContent } from "@/i18n/context";
-import type { BlogPost, Content } from "@/types/content";
+import type { BlogPost } from "@/types/content";
 
 import "@/features/projects/project-card.css";
 import "./blog.css";
@@ -25,7 +25,6 @@ function readView(): View {
   }
 }
 
-type Labels = Content["ui"]["blogList"];
 
 /** The cover as a framed picture, drifting a little closer when the article is pointed at. The zoom is on the picture's own box inside a
  * clipping frame, so it eases in and out and never spills over the frame's edge. */
@@ -44,7 +43,7 @@ function Cover({ post, frame, fill = "" }: { post: BlogPost; frame: string; fill
 }
 
 /** The words of a card, set like a project's: the tags, then the name and the excerpt. */
-function CardBody({ post, t, size, clamp, tile = false }: { post: BlogPost; t: Labels; size: string; clamp: string; tile?: boolean }) {
+function CardBody({ post, size, clamp, tile = false }: { post: BlogPost; size: string; clamp: string; tile?: boolean }) {
   const href = blogHref(post.slug);
   return (
     <div className="flex min-w-0 flex-1 flex-col">
@@ -56,7 +55,7 @@ function CardBody({ post, t, size, clamp, tile = false }: { post: BlogPost; t: L
         ))}
         {tile && (
           <span className="ml-auto">
-            <GoArrow post={post} label={t.readArticle} />
+            <GoArrow post={post} />
           </span>
         )}
       </div>
@@ -69,7 +68,7 @@ function CardBody({ post, t, size, clamp, tile = false }: { post: BlogPost; t: L
           </span>
           <a href={href}>{post.title}</a>
         </h3>
-        {!tile && <GoArrow post={post} label={t.readArticle} />}
+        {!tile && <GoArrow post={post} />}
       </div>
       <p className="pc-about mt-2 text-[0.8125rem] leading-normal text-muted">
         <span className="pc-line" aria-hidden="true" />
@@ -80,9 +79,9 @@ function CardBody({ post, t, size, clamp, tile = false }: { post: BlogPost; t: L
 }
 
 /** The "read" arrow: a thin line and its head, which stretches and takes the accent with the rest of the article. It sits above the
- * card's own link, so it can show its name; the title is the link the keyboard lands on. */
-function GoArrow({ post, label }: { post: BlogPost; label: string }) {
-  return <a href={blogHref(post.slug)} tabIndex={-1} aria-hidden="true" title={label} className="post-go" />;
+ * card's own link, so pointing at it moves it; the title is the link the keyboard lands on. */
+function GoArrow({ post }: { post: BlogPost }) {
+  return <a href={blogHref(post.slug)} tabIndex={-1} aria-hidden="true" className="post-go" />;
 }
 
 /** No box round an article, the same as a project. The whole of it is a link: a sheet of its own over the words, not the title's
@@ -94,23 +93,23 @@ function CardLink({ post }: { post: BlogPost }) {
 }
 
 /** One article as a row: the cover down the left side, the words beside it. */
-function ListCard({ post, t }: { post: BlogPost; t: Labels }) {
+function ListCard({ post }: { post: BlogPost }) {
   return (
     <article className={`${CARD} sm:flex-row sm:gap-5`}>
       {/* On wider screens the picture fills the row from top to bottom, whatever its own shape, so every row is as tall as its words. */}
       <Cover post={post} frame="aspect-[2/1] w-full shrink-0 sm:aspect-auto sm:min-h-28 sm:w-52" fill="sm:absolute sm:inset-0" />
-      <CardBody post={post} t={t} size="text-xl" clamp="line-clamp-2" />
+      <CardBody post={post} size="text-xl" clamp="line-clamp-2" />
       <CardLink post={post} />
     </article>
   );
 }
 
 /** One article as a tile: the cover across the top, the words under it. */
-function GridCard({ post, t }: { post: BlogPost; t: Labels }) {
+function GridCard({ post }: { post: BlogPost }) {
   return (
     <article className={CARD}>
       <Cover post={post} frame="aspect-[16/9] w-full shrink-0" />
-      <CardBody post={post} t={t} size="text-lg" clamp="line-clamp-3" tile />
+      <CardBody post={post} size="text-lg" clamp="line-clamp-3" tile />
       <CardLink post={post} />
     </article>
   );
@@ -199,7 +198,7 @@ export function Blog() {
             )}
           </div>
           {/* The view switch, in the look of the tag filter beside it: two small icon buttons joined in one outline, the chosen one lit cyan
-              like the chosen tag. Each names itself in a tooltip. */}
+              like the chosen tag. */}
           <div role="group" aria-label={t.view} className="flex shrink-0 overflow-hidden rounded-md border border-[color-mix(in_srgb,var(--color-accent)_32%,transparent)]">
             {(
               [
@@ -214,7 +213,6 @@ export function Blog() {
                   type="button"
                   aria-pressed={on}
                   aria-label={label}
-                  title={label}
                   onClick={() => setView(id)}
                   className={`inline-flex h-7 w-8 cursor-pointer items-center justify-center transition-colors [@media(pointer:coarse)]:h-9 ${index > 0 ? "border-l border-[color-mix(in_srgb,var(--color-accent)_32%,transparent)]" : ""} ${on ? "bg-accent/10 text-accent" : "text-muted hover:text-text"}`}
                 >
@@ -230,7 +228,7 @@ export function Blog() {
         {shown.map((post, index) => (
           <li key={post.slug}>
             <Reveal delayMs={index * 60} className="h-full">
-              {view === "grid" ? <GridCard post={post} t={t} /> : <ListCard post={post} t={t} />}
+              {view === "grid" ? <GridCard post={post} /> : <ListCard post={post} />}
             </Reveal>
           </li>
         ))}
@@ -242,7 +240,6 @@ export function Blog() {
           onClick={() => goTo(current - 1)}
           disabled={current === 1}
           aria-label={t.prevPage}
-          title={t.prevPage}
           className={`${PAGE_BTN} ${PAGE_IDLE}`}
         >
           <ChevronLeft size={14} aria-hidden="true" />
@@ -264,7 +261,6 @@ export function Blog() {
           onClick={() => goTo(current + 1)}
           disabled={current === pages}
           aria-label={t.nextPage}
-          title={t.nextPage}
           className={`${PAGE_BTN} ${PAGE_IDLE}`}
         >
           <ChevronRight size={14} aria-hidden="true" />

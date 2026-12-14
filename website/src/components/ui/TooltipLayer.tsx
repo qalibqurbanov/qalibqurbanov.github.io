@@ -1,29 +1,62 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
 interface Tip {
+  /** The element the tag is about. */
+  target: HTMLElement;
   text: string;
   /** Set for a rich tag: the markup of the element's hidden `[data-tip-content]` child, shown instead of plain text. */
   html?: string;
-  left: number;
-  top: number;
-  side: "top" | "bottom";
-  /** Where the arrow sits along the balloon (px from its left edge): under the middle of the thing it is about. */
-  arrow: number;
 }
 
 const GAP = 10;
 const MARGIN = 8;
 const SHOW_DELAY_MS = 250;
 
+/** Puts the tag above the thing it is about, else below it, and always wholly on the screen. */
+function place(el: HTMLElement, target: HTMLElement) {
+  const rect = target.getBoundingClientRect();
+  // The screen the tag has to stay in, without the scrollbar.
+  const viewWidth = document.documentElement.clientWidth;
+  const viewHeight = document.documentElement.clientHeight;
+  const roomAbove = rect.top - GAP - MARGIN;
+  const roomBelow = viewHeight - rect.bottom - GAP - MARGIN;
+  // The layout size, which the small entrance movement does not change.
+  const fits = () => el.offsetHeight <= Math.max(roomAbove, roomBelow);
+  // Too tall for the space above or below: widen it step by step, up to the width of the screen, so the text
+  // wraps into fewer lines. If even that is not enough, it scrolls inside a box that fits the bigger side.
+  el.style.maxWidth = "";
+  el.style.maxHeight = "";
+  el.style.overflowY = "";
+  const widest = viewWidth - MARGIN * 2;
+  for (let w = el.offsetWidth + 80; !fits() && w < widest + 80; w += 80) {
+    el.style.maxWidth = `${Math.min(w, widest)}px`;
+  }
+  if (!fits()) {
+    el.style.maxHeight = `${Math.max(roomAbove, roomBelow, 80)}px`;
+    el.style.overflowY = "auto";
+  }
+  const { offsetWidth: width, offsetHeight: height } = el;
+  const middle = rect.left + rect.width / 2;
+  const left = Math.max(MARGIN, Math.min(middle - width / 2, viewWidth - width - MARGIN));
+  const above = height <= roomAbove || (height > roomBelow && roomAbove > roomBelow);
+  // Held on the screen whatever the thing it is about does: half scrolled away, taller than the window, or still sliding in.
+  const top = Math.max(MARGIN, Math.min(above ? rect.top - GAP - height : rect.bottom + GAP, viewHeight - height - MARGIN));
+  el.style.left = `${left}px`;
+  el.style.top = `${top}px`;
+  el.dataset.side = above ? "top" : "bottom";
+  const arrow = el.querySelector<HTMLElement>(":scope > .tip-arrow");
+  if (arrow) arrow.style.left = `${Math.min(Math.max(middle - left, 14), width - 14)}px`;
+}
+
 /** Replaces the browser's own `title` tooltip with the site's tag: any element carrying a `title` gets one on hover
  * or keyboard focus. The title is moved to `data-tip` while the element is pointed at, so the native bubble never
  * shows, and put back afterwards. An element marked `data-tip-rich` gets a bigger tag instead, filled with the
- * markup of its hidden `[data-tip-content]` child (titled sections, lists). */
+ * markup of its hidden `[data-tip-content]` child (titled sections, lists). One marked `data-tip-click` also shows its tag when
+ * clicked or tapped, for a button whose only job is to show it. */
 export function TooltipLayer() {
   const [tip, setTip] = useState<Tip | null>(null);
   const [shown, setShown] = useState(false);
-  const [pending, setPending] = useState<{ target: HTMLElement } | null>(null);
   const balloon = useRef<HTMLDivElement>(null);
   const active = useRef<HTMLElement | null>(null);
 
@@ -41,7 +74,6 @@ export function TooltipLayer() {
     const hide = () => {
       window.clearTimeout(timer);
       restore();
-      setPending(null);
       setShown(false);
       setTip(null);
     };
@@ -61,8 +93,7 @@ export function TooltipLayer() {
       timer = window.setTimeout(
         () => {
           if (!target.isConnected) return;
-          setPending({ target });
-          setTip({ text: text ?? "", html, left: 0, top: 0, side: "top", arrow: 0 });
+          setTip({ target, text: text ?? "", html });
         },
         instant ? 0 : SHOW_DELAY_MS,
       );
@@ -73,6 +104,10 @@ export function TooltipLayer() {
     const onFocus = (e: Event) => {
       const el = e.target as Element | null;
       if (el?.matches?.(":focus-visible")) show(e, true);
+    };
+    // After the press has hidden any tag, a button that exists to show one brings it back.
+    const onClick = (e: Event) => {
+      if ((e.target as Element | null)?.closest?.("[data-tip-click]")) show(e, true);
     };
     const onOut = (e: Event) => {
       const el = active.current;
@@ -85,6 +120,7 @@ export function TooltipLayer() {
     document.addEventListener("focusin", onFocus);
     document.addEventListener("focusout", hide);
     document.addEventListener("mousedown", hide);
+    document.addEventListener("click", onClick);
     document.addEventListener("keydown", hide);
     window.addEventListener("scroll", hide, true);
     window.addEventListener("resize", hide);
@@ -95,52 +131,34 @@ export function TooltipLayer() {
       document.removeEventListener("focusin", onFocus);
       document.removeEventListener("focusout", hide);
       document.removeEventListener("mousedown", hide);
+      document.removeEventListener("click", onClick);
       document.removeEventListener("keydown", hide);
       window.removeEventListener("scroll", hide, true);
       window.removeEventListener("resize", hide);
     };
   }, []);
 
-  // Place the tag once its text is rendered and measurable.
-  useEffect(() => {
-    if (!tip || shown || !pending || !balloon.current) return;
+  // Placed once its text is rendered and measurable, and again whenever its size changes (a font that arrives late, say),
+  // so a tag that grows does not run off the screen.
+  useLayoutEffect(() => {
     const el = balloon.current;
-    const rect = pending.target.getBoundingClientRect();
-    const roomAbove = rect.top - GAP - MARGIN;
-    const roomBelow = window.innerHeight - rect.bottom - GAP - MARGIN;
-    const fits = () => el.getBoundingClientRect().height <= Math.max(roomAbove, roomBelow);
-    // Too tall for the space above or below: widen it step by step, up to the width of the screen, so the text
-    // wraps into fewer lines. If even that is not enough, it scrolls inside a box that fits the bigger side.
-    el.style.maxWidth = "";
-    el.style.maxHeight = "";
-    el.style.overflowY = "";
-    const widest = window.innerWidth - MARGIN * 2;
-    for (let w = el.getBoundingClientRect().width + 80; !fits() && w < widest + 80; w += 80) {
-      el.style.maxWidth = `${Math.min(w, widest)}px`;
-    }
-    if (!fits()) {
-      el.style.maxHeight = `${Math.max(roomAbove, roomBelow)}px`;
-      el.style.overflowY = "auto";
-    }
-    const { width, height } = el.getBoundingClientRect();
-    const left = Math.min(Math.max(rect.left + rect.width / 2 - width / 2, MARGIN), window.innerWidth - width - MARGIN);
-    const above = height <= roomAbove || (height > roomBelow && roomAbove > roomBelow);
-    const arrow = Math.min(Math.max(rect.left + rect.width / 2 - left, 14), width - 14);
-    setTip({ ...tip, left, top: above ? rect.top - GAP - height : rect.bottom + GAP, side: above ? "top" : "bottom", arrow });
+    if (!tip || !el) return;
+    place(el, tip.target);
     setShown(true);
-  }, [tip, shown, pending]);
+    const watch = new ResizeObserver(() => place(el, tip.target));
+    watch.observe(el);
+    return () => watch.disconnect();
+  }, [tip]);
 
   if (!tip) return null;
   return createPortal(
     <div
       ref={balloon}
       role="tooltip"
-      data-side={tip.side}
       className={`tip-balloon ${tip.html ? "tip-balloon-rich" : ""} ${shown ? "is-shown" : ""}`}
-      style={{ left: tip.left, top: tip.top }}
     >
       {tip.html ? <div className="tip-rich" dangerouslySetInnerHTML={{ __html: tip.html }} /> : tip.text}
-      <span className="tip-arrow" style={{ left: tip.arrow }} aria-hidden="true" />
+      <span className="tip-arrow" aria-hidden="true" />
     </div>,
     document.body,
   );

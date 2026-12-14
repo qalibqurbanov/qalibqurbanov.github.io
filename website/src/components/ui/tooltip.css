@@ -3,6 +3,8 @@
 .tip-balloon {
   position: fixed;
   z-index: 100000;
+  /* as wide as its text (up to the limit below), wherever on the screen it is measured */
+  width: max-content;
   max-width: min(20rem, calc(100vw - 1.5rem));
   padding: 0.4rem 0.7rem;
   border: 1px solid color-mix(in srgb, var(--color-accent) 35%, var(--color-border));

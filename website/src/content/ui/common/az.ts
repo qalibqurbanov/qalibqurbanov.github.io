@@ -23,8 +23,6 @@ const uiCommon: Pick<Content["ui"], "labels" | "sections" | "nav" | "contextMenu
     repository: "{title} repozitoriyası",
     liveDemo: "{title} canlı demo",
     download: "{title} — yüklə",
-    downloadButton: "Yüklə",
-    liveDemoButton: "Canlı demo",
     stars: "GitHub ulduzları: bu repozitoriyanı neçə nəfər ulduzlayıb",
     statusData: "GitHub-dan alınan məlumat, hər saat yenilənir",
     statusBranch: "Branch: repozitoriyanın GitHub-dakı əsas branch-ı",

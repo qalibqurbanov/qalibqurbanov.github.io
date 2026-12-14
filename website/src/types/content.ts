@@ -234,7 +234,6 @@ export interface UiStrings {
     primary: string;
   };
   blogList: {
-    readArticle: string;
     backToWriting: string;
     /** The details under an article's video, each a label (shown in the icon's colour) and a value: the source, with `{name}` for the
      * channel; the clip's part, with `{range}`; and the map's author, with `{name}`. */
@@ -302,9 +301,6 @@ export interface UiStrings {
     liveDemo: string;
     /** Contains "{title}". */
     download: string;
-    /** The short texts on a project card's buttons. */
-    downloadButton: string;
-    liveDemoButton: string;
     stars: string;
     /** The status bar: where the numbers come from, the branch and the newest commit. */
     statusData: string;

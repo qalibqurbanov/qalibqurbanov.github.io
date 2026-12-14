@@ -23,8 +23,6 @@ const uiCommon: Pick<Content["ui"], "labels" | "sections" | "nav" | "contextMenu
     repository: "Репозиторий {title}",
     liveDemo: "Демо {title}",
     download: "{title}: скачать",
-    downloadButton: "Скачать",
-    liveDemoButton: "Демо",
     stars: "Звёзды GitHub: сколько человек отметили этот репозиторий",
     statusData: "Данные с GitHub, обновляются каждый час",
     statusBranch: "Ветка: основная ветка репозитория на GitHub",

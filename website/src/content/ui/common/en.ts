@@ -23,8 +23,6 @@ const uiCommon: Pick<Content["ui"], "labels" | "sections" | "nav" | "contextMenu
     repository: "{title} repository",
     liveDemo: "{title} live demo",
     download: "{title} download",
-    downloadButton: "Download",
-    liveDemoButton: "Live demo",
     stars: "GitHub stars: how many people starred this repository",
     statusData: "Data from GitHub, refreshed every hour",
     statusBranch: "Branch: the repository's main branch on GitHub",

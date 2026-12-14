@@ -73,7 +73,6 @@ export function SettingsMenu({ up = false }: { up?: boolean }) {
         aria-label={ui.labels.settings}
         aria-haspopup="true"
         aria-expanded={open}
-        title={open ? undefined : ui.labels.settings}
       >
         <Settings size={up ? 15 : 19} />
       </button>

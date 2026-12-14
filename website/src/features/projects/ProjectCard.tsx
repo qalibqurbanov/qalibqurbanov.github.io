@@ -54,8 +54,11 @@ function place(button: HTMLElement, tag: HTMLElement) {
 
   const { offsetWidth: width, offsetHeight: height } = tag;
   const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(value, max));
-  const x = side === "right" ? at.right + GAP : side === "left" ? at.left - GAP - width : clamp(middle.x - width / 2, view.left, view.right - width);
-  const y = side === "bottom" ? at.bottom + GAP : side === "top" ? at.top - GAP - height : clamp(middle.y - height / 2, view.top, view.bottom - height);
+  const beyond = side === "right" ? at.right + GAP : side === "left" ? at.left - GAP - width : middle.x - width / 2;
+  const past = side === "bottom" ? at.bottom + GAP : side === "top" ? at.top - GAP - height : middle.y - height / 2;
+  // held inside the window on every side, also when the (i) is half scrolled away
+  const x = clamp(beyond, view.left, view.right - width);
+  const y = clamp(past, view.top, view.bottom - height);
 
   const anchor = (tag.offsetParent as HTMLElement).getBoundingClientRect();
   tag.style.left = `${x - anchor.left}px`;
@@ -158,13 +161,12 @@ export function ProjectCard({ project }: ProjectCardProps) {
                 target="_blank"
                 rel="noreferrer"
                 aria-label={format(download ? ui.labels.download : ui.labels.liveDemo, { title: project.title })}
-                title={download ? ui.labels.downloadButton : ui.labels.liveDemoButton}
                 className={ACTION}
               >
                 {download ? <Download size={14} /> : <ExternalLink size={14} />}
               </a>
             )}
-            <a href={project.repoUrl} target="_blank" rel="noreferrer" aria-label={format(ui.labels.repository, { title: project.title })} title={ui.projectDetail.viewRepo} className={ACTION}>
+            <a href={project.repoUrl} target="_blank" rel="noreferrer" aria-label={format(ui.labels.repository, { title: project.title })} className={ACTION}>
               <GithubIcon size={14} />
             </a>
             <CaseInfo project={project} />

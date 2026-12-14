@@ -2,7 +2,6 @@ import type { Content } from "@/types/content";
 
 const uiBlog: Pick<Content["ui"], "blogList"> = {
   blogList: {
-    readArticle: "Читать статью",
     backToWriting: "Назад к блогу",
     videoSource: { label: "Источник", value: "YouTube-канал {name}" },
     videoTimecode: { label: "Таймкод", value: "{range}" },
