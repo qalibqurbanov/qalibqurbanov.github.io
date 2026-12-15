@@ -1,0 +1,255 @@
+/* /testmenus/: the menu column (the same width, gap and card as the site's own), what the designs share, and the pager. */
+
+.tm-side {
+  position: fixed;
+  z-index: 40;
+  inset: 0 auto 0 0;
+  width: max(30vw, 300px);
+}
+
+.tm-content {
+  margin-left: max(30vw, 300px);
+}
+
+/* The card's own surface, as `.sig` in components/layout/sidebar.css. */
+.tm-card {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--color-text) 10%, transparent);
+  border-radius: 20px;
+  background:
+    radial-gradient(90% 38% at 50% 0%, color-mix(in srgb, var(--color-accent) 11%, transparent), transparent 70%),
+    radial-gradient(90% 34% at 100% 100%, color-mix(in srgb, var(--color-accent-2) 8%, transparent), transparent 70%),
+    color-mix(in srgb, var(--color-surface) 70%, var(--color-bg));
+}
+
+[data-theme="light"] .tm-card {
+  background:
+    radial-gradient(95% 45% at 10% 0%, color-mix(in srgb, var(--color-accent) 26%, transparent), transparent 72%),
+    radial-gradient(85% 42% at 100% 46%, color-mix(in srgb, #7950d6 17%, transparent), transparent 72%),
+    radial-gradient(95% 42% at 20% 100%, color-mix(in srgb, var(--color-accent-2) 19%, transparent), transparent 72%),
+    color-mix(in srgb, var(--color-surface) 70%, var(--color-bg));
+}
+
+.tm {
+  --c: var(--color-accent);
+  --p: var(--color-accent-2);
+  --v: #7950d6;
+  --ink: var(--color-text);
+  --mute: var(--color-muted);
+  --faint: color-mix(in srgb, var(--color-muted) 62%, transparent);
+  --line: color-mix(in srgb, var(--color-text) 8%, transparent);
+  --soft: color-mix(in srgb, var(--color-text) 4%, transparent);
+  --softer: color-mix(in srgb, var(--color-text) 7%, transparent);
+  --grad: linear-gradient(100deg, var(--color-accent), #7950d6 55%, var(--color-accent-2));
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transform-origin: 0 0;
+  padding: 28px 24px 10px;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 14px;
+  line-height: 1.4;
+  animation: tm-in 0.5s var(--ease) both;
+}
+
+@keyframes tm-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.tm ul,
+.tm p {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tm a,
+.tm button {
+  cursor: pointer;
+  transition:
+    color 0.4s var(--ease),
+    background-color 0.4s var(--ease),
+    border-color 0.4s var(--ease),
+    box-shadow 0.4s var(--ease),
+    translate 0.5s var(--ease);
+}
+
+.tm a:focus-visible,
+.tm button:focus-visible {
+  outline: 1px solid var(--c);
+  outline-offset: 2px;
+}
+
+.tm img {
+  display: block;
+  object-fit: cover;
+}
+
+.tm nav {
+  position: relative;
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.tm .name {
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+.tm .role {
+  color: var(--mute);
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+}
+
+/* The footer: the social links at one end, the tools at the other. */
+.tm .foot {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 -5px;
+  padding-top: 7px;
+  border-top: 1px solid var(--line);
+}
+
+.tm .foot ul,
+.tm .foot span {
+  display: flex;
+}
+
+.tm-pager {
+  position: fixed;
+  z-index: 45;
+  right: 20px;
+  bottom: 18px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px;
+  border: 1px solid rgb(255 255 255 / 0.12);
+  border-radius: 999px;
+  background: rgb(18 18 28 / 0.92);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.35);
+  color: #f4f4f5;
+  font-size: 12px;
+}
+
+.tm-pager button {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  cursor: pointer;
+  place-items: center;
+  border-radius: 999px;
+}
+
+.tm-pager button:hover {
+  background: rgb(255 255 255 / 0.1);
+}
+
+.tm-pager p {
+  display: flex;
+  min-width: 170px;
+  justify-content: center;
+  gap: 10px;
+  margin: 0;
+  white-space: nowrap;
+}
+
+.tm-pager b {
+  color: #8b8b94;
+  font-variant-numeric: tabular-nums;
+}
+
+.tm-all {
+  position: fixed;
+  z-index: 50;
+  inset: 0;
+  overflow: auto;
+  padding: 24px 32px 48px;
+  background: var(--color-bg);
+  color: var(--color-text);
+}
+
+.tm-all > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.tm-all > header h2 {
+  font-size: 18px;
+}
+
+.tm-all > header button {
+  cursor: pointer;
+}
+
+.tm-all > ul {
+  display: grid;
+  gap: 28px 20px;
+  margin: 0;
+  padding: 0;
+  grid-template-columns: repeat(auto-fill, 252px);
+  justify-content: center;
+  list-style: none;
+}
+
+.tm-mini {
+  position: relative;
+  width: 252px;
+  height: 543px;
+}
+
+.tm-shrunk {
+  width: 360px;
+  height: 776px;
+  transform: scale(0.7);
+  transform-origin: 0 0;
+}
+
+.tm-mini > button {
+  position: absolute;
+  inset: 0;
+  cursor: pointer;
+  border: 1px solid transparent;
+  border-radius: 14px;
+}
+
+.tm-mini > button:hover {
+  border-color: var(--color-accent);
+}
+
+.tm-all > ul > li > p {
+  margin: 8px 0 0;
+  font-size: 13px;
+  text-align: center;
+}
+
+.tm-all > ul > li > p b {
+  margin-right: 6px;
+  opacity: 0.5;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tm,
+  .tm * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

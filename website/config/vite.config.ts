@@ -146,6 +146,8 @@ function notFoundPage(): Plugin {
       const isHtml = /\.html?$/i.test(pathname);
       const passthrough =
         pages.has(pathname) ||
+        // Local only: the menu design pages. They are not part of the build.
+        /^\/(testmenus|testmenuitem)\/(index\.html)?$/.test(pathname) ||
         /^\/(en|az|ru)\/(projects|blog)\/[^/]+\/$/.test(pathname) ||
         (pathname.endsWith("/") && inPublic(`${pathname}index.html`)) ||
         (/\.[a-z0-9]+$/i.test(pathname) && (!isHtml || inPublic(pathname))) ||
