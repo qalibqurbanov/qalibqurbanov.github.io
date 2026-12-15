@@ -169,10 +169,13 @@
     -webkit-text-stroke-color 0.3s linear;
 }
 
-/* The middle figure of each row, and the words of the band, fill in magenta. */
-.stat:nth-child(2) .stat-figure.fig-fill,
-.home-band .stat-figure.fig-fill {
+/* The first two big figures (the years and the projects) fill in cyan; every other figure, and the words of the band, in magenta. */
+.stat-figure.fig-fill {
   --fill: var(--color-accent-2);
+}
+
+.stat:nth-child(-n + 2) .stat-figure.fig-fill:not(.stat-figure-sm) {
+  --fill: var(--color-accent);
 }
 
 .stat-figure.fig-fill:hover {
@@ -338,7 +341,7 @@
 }
 
 .home-band-tag:hover {
-  color: var(--color-accent);
+  color: var(--color-accent-2);
 }
 
 @keyframes home-band {
