@@ -101,7 +101,14 @@ export function MenuCard() {
           <div className="sig-write">
             <button type="button" onClick={openContactModal}>
               <img src={avatarUrl} alt="" />
-              <span>{ui.labels.message}</span>
+              <span>
+                {ui.labels.writeMessage}
+                <b className="sig-dots" aria-hidden="true">
+                  <i>.</i>
+                  <i>.</i>
+                  <i>.</i>
+                </b>
+              </span>
               <Send aria-hidden="true" />
             </button>
           </div>

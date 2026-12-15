@@ -285,6 +285,7 @@ export interface UiStrings {
     /** The colour palette switcher: its title, and the name of each palette. */
     settings: string;
     message: string;
+    writeMessage: string;
     appearance: string;
     palette: string;
     /** The label of the visual style switcher. */

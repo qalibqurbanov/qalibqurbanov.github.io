@@ -12,6 +12,7 @@ const uiCommon: Pick<Content["ui"], "labels" | "sections" | "nav" | "contextMenu
     toggleTheme: "Toggle theme ({shortcut})",
     settings: "Settings",
     message: "Message",
+    writeMessage: "Write your message",
     appearance: "Appearance",
     palette: "Colour scheme",
     style: "Theme",

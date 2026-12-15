@@ -12,6 +12,7 @@ const uiCommon: Pick<Content["ui"], "labels" | "sections" | "nav" | "contextMenu
     toggleTheme: "Сменить тему ({shortcut})",
     settings: "Настройки",
     message: "Написать",
+    writeMessage: "Напишите ваше сообщение",
     appearance: "Оформление",
     palette: "Цветовая схема",
     style: "Тема",
