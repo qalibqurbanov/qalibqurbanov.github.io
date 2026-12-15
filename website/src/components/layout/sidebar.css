@@ -185,6 +185,24 @@
   rotate: 45deg;
 }
 
+/* The words stay on one line; if the column is ever too narrow for them they end in an ellipsis and the dots stay. */
+.sig-write span {
+  display: flex;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.sig-write span em {
+  min-width: 0;
+  overflow: hidden;
+  font-style: normal;
+  text-overflow: ellipsis;
+}
+
+.sig-dots {
+  flex: none;
+}
+
 /* Three dots after the words, as if a message were being written: they come one by one, all go, and begin again. */
 .sig-dots {
   font-weight: inherit;
@@ -252,6 +270,14 @@
   font: 500 calc(15.5 * var(--u)) var(--font-display);
   color: var(--color-muted);
   transition: color 0.3s;
+}
+
+/* The words are centred on the whole row: the icon keeps its place at the start, and the same space is kept free at the end. */
+.sig nav a span {
+  min-width: 0;
+  flex: 1;
+  padding-right: calc(30 * var(--u));
+  text-align: center;
 }
 
 .sig nav a:hover,

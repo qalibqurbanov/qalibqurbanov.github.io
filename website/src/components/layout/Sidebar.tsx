@@ -102,7 +102,7 @@ export function MenuCard() {
             <button type="button" onClick={openContactModal}>
               <img src={avatarUrl} alt="" />
               <span>
-                {ui.labels.writeMessage}
+                <em>{ui.labels.writeMessage}</em>
                 <b className="sig-dots" aria-hidden="true">
                   <i>.</i>
                   <i>.</i>
