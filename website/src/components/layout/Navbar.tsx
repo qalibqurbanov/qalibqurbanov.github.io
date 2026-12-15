@@ -64,7 +64,7 @@ export function Navbar() {
           className="menu-sheet custom-scrollbar h-[calc(100dvh-3.5rem)] overflow-y-auto bg-bg/60 p-3 backdrop-blur-md sm:p-4"
           // Going somewhere from the card closes the menu; the settings and the outside links leave it open.
           onClick={(event) => {
-            if ((event.target as Element).closest("nav a, .sig-face, .sig-write a, .sig-write button")) setOpen(false);
+            if ((event.target as Element).closest("nav a, .sig-face, .sig-resume, .sig-write button")) setOpen(false);
           }}
         >
           <MenuCard />

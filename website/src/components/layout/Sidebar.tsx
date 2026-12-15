@@ -17,8 +17,8 @@ import { useNotFound } from "@/lib/routing/notFound";
 import { Avatar } from "./Avatar";
 import { PAGE_ICONS, TOOL, useSocialLinks } from "./shared";
 
-/** The fixed identity column of the desktop layout: my picture, name and title, the pages, a message bar with my face on it and the résumé
- * beside it, and the social links, on one quiet card. It opens the way a page does: the name in the headline gradient, the title after a cyan dash, and the
+/** The fixed identity column of the desktop layout: my picture, name and title with the résumé in one capsule, the pages, a message bar with my face on it,
+ * and the social links, on one quiet card. It opens the way a page does: the name in the headline gradient, and the
  * magenta star and a short dash beside the open page, while a second, blue dash glides to whichever page is pointed at. Its styles, and how everything in it follows the size of the window, are in sidebar.css. */
 export function Sidebar() {
   return (
@@ -55,7 +55,15 @@ export function MenuCard() {
             <p className="sig-name contact-grad" aria-label={profile.name}>
               <ScrambleText text={profile.name} playOnMount={false} duration={700} />
             </p>
-            <p className="sig-title">{profile.headline}</p>
+            <p className="sig-title">
+              <span>{profile.headline}</span>
+              {hasResume && (
+                <a href={resumeHref(page)} className="sig-resume">
+                  <FileDrawIcon />
+                  {ui.labels.resume}
+                </a>
+              )}
+            </p>
           </header>
 
           <nav aria-label={ui.nav.primary}>
@@ -96,11 +104,6 @@ export function MenuCard() {
               <span>{ui.labels.message}</span>
               <Send aria-hidden="true" />
             </button>
-            {hasResume && (
-              <a href={resumeHref(page)} aria-label={ui.labels.resume} title={ui.labels.resume} className="sig-resume">
-                <FileDrawIcon />
-              </a>
-            )}
           </div>
 
           <footer>
